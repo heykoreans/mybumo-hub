@@ -256,6 +256,13 @@ body.times-open{overflow:hidden}
 .quest small{color:var(--muted);font-size:13px;overflow-wrap:break-word}
 .quest .pts{font-size:13px;color:var(--star-ink);font-weight:700}
 .quest.done{border-color:var(--mint);background:var(--soft-mint)}
+.quest.wait{border-color:var(--star);background:var(--soft-star)}
+.quest .qwait{font-size:13px;color:var(--star-ink);font-weight:700}
+.quest .qnote{font-size:13px;color:var(--coral);overflow-wrap:break-word}
+.cqc{background:var(--soft-star);border:2px solid var(--star);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cqc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.cqc-top b{font-family:var(--display);font-weight:400;font-size:17px;overflow-wrap:break-word;min-width:0}
+.cqc-top small{color:var(--muted);font-size:13px;white-space:nowrap}
 .done-fold{border:1px dashed var(--line);border-radius:16px;background:var(--card)}
 .done-fold summary{padding:12px 14px;font-family:var(--display);font-size:17px;cursor:pointer}
 .done-fold .quests{padding:0 10px 12px}
@@ -548,7 +555,7 @@ const ZONE_IDS = ['floor','bed','desk','dresser','toys'];
 const QUEST_IDS = ['audition','artbox','outside','labels','photo','donate'];
 const CATS = ['경험','특권','선물','용돈'];
 const LEVEL_AT = [0, 30, 80, 160, 300];
-const KNOWN_ERR = ['bad_pin','not_enough_stars','not_all_done','already_checked','callsign_taken','bad_callsign','bad_pin_format','family_not_found','bad_zone','bad_image','photo_not_found','server_error','bad_item_input','item_not_found','bad_quest_input','quest_not_found','bad_quest','bad_delta','reward_not_found','invalid_day','run_not_found','already_finished','challenge_done','bad_mode','rest_limit','rest_bad_day','bad_math_input','math_too_many','math_not_found'];
+const KNOWN_ERR = ['bad_pin','not_enough_stars','not_all_done','already_checked','callsign_taken','bad_callsign','bad_pin_format','family_not_found','bad_zone','bad_image','photo_not_found','server_error','bad_item_input','item_not_found','bad_quest_input','quest_not_found','bad_quest','bad_delta','reward_not_found','invalid_day','run_not_found','already_finished','challenge_done','bad_mode','rest_limit','rest_bad_day','bad_math_input','math_too_many','math_not_found','quest_checked'];
 
 const STR = {
   ko: {
@@ -696,7 +703,14 @@ const STR = {
     mathReplyPh:'답장 쓰기', mathReplySend:'📨 답장 보내기', mathReplyDone:'✓ 끝내기', mathReplySent:'답장을 보냈어요.', mathMarkedDone:'끝난 질문으로 옮겼어요.',
     mathQuick1:'같이 보자! 아빠한테 와.', mathQuick2:'잘했어! 한 단계만 다시 봐.', mathQuick3:'답 맞았어! 최고!',
     mathPhotoLoading:'사진 불러오는 중…', mathPhotoErr:'사진을 불러오지 못했어요.', mathPhotoTap:'사진을 누르면 크게 봐요',
-    parentBadge:'부모님 설정 · 📩 {0}',
+    parentBadge:'부모님 설정 · 🔔 {0}',
+    cqAsk:'✋ 다 했어요! 아빠한테 확인받기', cqAskSub:'아빠가 확인하면 +{0} ★', cqWaiting:'⏳ 아빠 확인 기다리는 중', cqCancelAsk:'요청 취소',
+    cqDadHere:'👨 아빠가 옆에 있어요: 지금 확인', cqDadHereDesc:'아빠가 PIN을 넣으면 바로 별이 들어가요.', cqChecked:'✅ 아빠가 확인했어요',
+    cqSentToast:'아빠한테 확인 요청을 보냈어요!', cqNote:'↩️ 아빠: {0}', cqNoteBare:'↩️ 아직이래요. 한 번 더 해 보자!',
+    cqApprovedToast:'🎉 아빠가 {0} 확인했어요! +{1} ★', cqRejectedToast:'↩️ {0}: 아직이래요. 한 번 더 해 보자!',
+    cqCheckHead:'✅ 확인할 퀘스트', cqCheckEmpty:'확인 기다리는 퀘스트가 없어요.', cqApprove:'👍 확인 +{0} ★', cqNotYet:'↩️ 아직이야',
+    cqNotePh:'한마디 (안 써도 돼요)', cqNoteQuick1:'거의 다 했어! 한 번만 더 보자.', cqNoteQuick2:'아빠한테 와서 보여 줘.', cqNoteSend:'↩️ 보내기',
+    cqApproved:'확인했어요. 별이 들어갔어요.', cqRejected:'아직이라고 알려 줬어요.', cqAskedAt:'{0} 요청',
     timesChart:'나의 구구단 완성판', timesChartCount:'외운 칸 {0}/64', timesChartHint:'한 칸을 5초 안에 3번 연속 맞히면 색이 채워져요. 한 줄을 다 채우면 +5 ★',
     timesRowTap:'{0}단 연습 고르기',
     timesGoal:'오늘 연습 {0}/3판 · 3판 하면 +1 ★', timesGoalDone:'🎯 오늘 연습 목표 달성! +1 ★ ✓',
@@ -740,6 +754,7 @@ const STR = {
       bad_math_input:'쪽·번호는 40자, 메모는 300자까지 쓸 수 있어요.',
       math_too_many:'잠깐! 10분에 5개까지 보낼 수 있어요.',
       math_not_found:'그 질문을 찾지 못했어요.',
+      quest_checked:'아빠가 이미 확인한 퀘스트예요.',
       network:'연결이 잠시 끊겼어요. 다시 눌러 주세요.'
     }
   },
@@ -890,7 +905,14 @@ const STR = {
     mathReplyPh:'Write a reply', mathReplySend:'📨 Send reply', mathReplyDone:'✓ Mark done', mathReplySent:'Reply sent.', mathMarkedDone:'Moved to finished questions.',
     mathQuick1:'Let\'s look at it together! Come find me.', mathQuick2:'Great try! Check one step again.', mathQuick3:'Your answer is right! Awesome!',
     mathPhotoLoading:'Loading photos…', mathPhotoErr:'Could not load the photo.', mathPhotoTap:'Tap a photo to make it bigger',
-    parentBadge:'Parent settings · 📩 {0}',
+    parentBadge:'Parent settings · 🔔 {0}',
+    cqAsk:'✋ Done! Ask Dad to check', cqAskSub:'+{0} ★ after Dad checks', cqWaiting:'⏳ Waiting for Dad to check', cqCancelAsk:'Cancel request',
+    cqDadHere:'👨 Dad is here: check now', cqDadHereDesc:'Dad enters the PIN and the stars come right away.', cqChecked:'✅ Dad checked it',
+    cqSentToast:'Sent to Dad for a check!', cqNote:'↩️ Dad: {0}', cqNoteBare:'↩️ Not yet. Give it one more try!',
+    cqApprovedToast:'🎉 Dad checked {0}! +{1} ★', cqRejectedToast:'↩️ {0}: not yet. Give it one more try!',
+    cqCheckHead:'✅ Quests to check', cqCheckEmpty:'No quests waiting for a check.', cqApprove:'👍 Approve +{0} ★', cqNotYet:'↩️ Not yet',
+    cqNotePh:'A short note (optional)', cqNoteQuick1:'Almost there! Check it once more.', cqNoteQuick2:'Come show me.', cqNoteSend:'↩️ Send',
+    cqApproved:'Approved. Stars added.', cqRejected:'Sent back with your note.', cqAskedAt:'asked {0}',
     timesChart:'My times table chart', timesChartCount:'Mastered {0}/64', timesChartHint:'Answer a cell right 3 times in a row within 5 seconds to color it in. Finish a whole row = +5 ★',
     timesRowTap:'Pick the {0} table to practice',
     timesGoal:'Practice today {0}/3 · 3 rounds = +1 ★', timesGoalDone:'🎯 Practice goal done! +1 ★ ✓',
@@ -934,6 +956,7 @@ const STR = {
       bad_math_input:'Page up to 40 characters, note up to 300.',
       math_too_many:'Wait a bit! You can send 5 questions every 10 minutes.',
       math_not_found:'That question could not be found.',
+      quest_checked:'Dad already checked this quest.',
       network:'The connection dropped. Please try again.'
     }
   }
@@ -1114,6 +1137,7 @@ function applyLang(){
   if (ledgerOpen) paintLedger();
   if ($('mathAskBox')) paintMathAsk();
   if ($('mathInbox')) paintMathInbox(true);
+  if ($('cqCheckList')) paintCqCheck(true);
   if (guideAt >= 0) paintGuide();
   else if (questOpen) paintQuest();
   else if (cquestOpen) paintCquest();
@@ -1192,6 +1216,7 @@ function applyState(data){
   const prevSince = S && S.paused_since;
   const prevRanges = S && S.pause_ranges;
   const prevMath = S && S.math_questions;
+  const prevCq = S && S.custom_quests;
   S = {
     child_name: data.child_name || '',
     stars: Number(data.stars),
@@ -1238,9 +1263,11 @@ function applyState(data){
     math_ready: Object.prototype.hasOwnProperty.call(data, 'math_questions') || !!(S && S.math_ready),
     times_grid: Array.isArray(data.times_grid) ? data.times_grid.map(c => ({ a:Number(c && c.a), b:Number(c && c.b), s:(c && c.s) || 'new' })).filter(c => c.a >= 2 && c.a <= 9 && c.b >= 2 && c.b <= 9) : null,
     times_tables_done: Array.isArray(data.times_tables_done) ? data.times_tables_done.map(Number) : [],
-    times_practice_bonus: !!data.times_practice_bonus
+    times_practice_bonus: !!data.times_practice_bonus,
+    cq_ready: Object.prototype.hasOwnProperty.call(data, 'cquest_pending') || !!(S && S.cq_ready)
   };
   noteMathReplies(prevMath, S.math_questions);
+  noteQuestChecks(prevCq, S.custom_quests);
   if (mode === 'app') render();
   refreshParent();
   syncLevelCue();
@@ -1574,7 +1601,7 @@ function render(){
   if ($('csNote')) $('csNote').textContent = callsign ? '@'+callsign : '';
   const pb = $('parentBtn');
   if (pb){
-    const n = mathOpenCount();
+    const n = mathOpenCount() + pendingQuestCount();
     pb.textContent = n ? t('parentBadge').replace('{0}', n) : t('parentBtn');
   }
 }
@@ -2537,10 +2564,14 @@ function bigQuestCard(id, done){
 }
 function cquestCard(q){
   const first = String(cqSteps(q) || '').split('\n')[0];
-  return '<button type="button" class="quest '+(q.done?'done':'')+'" data-cq="'+esc(q.id)+'" aria-pressed="'+(q.done?'true':'false')+'"><strong>'+esc(cqName(q))+'</strong>'+(first?'<small>'+esc(first)+'</small>':'')+'<span class="pts">★ '+Number(q.stars)+(q.done?' · '+esc(t('doneMark')):'')+'</span></button>';
+  const note = (!q.done && !q.pending && q.reject_note) ? '<span class="qnote">'+esc(t('cqNote').replace('{0}', q.reject_note))+'</span>' : '';
+  return '<button type="button" class="quest '+(q.done?'done':(q.pending?'wait':''))+'" data-cq="'+esc(q.id)+'" aria-pressed="'+(q.done?'true':'false')+'"><strong>'+esc(cqName(q))+'</strong>'+(first?'<small>'+esc(first)+'</small>':'')+note+
+    (q.pending ? '<span class="qwait">'+esc(t('cqWaiting'))+'</span>' : '')+
+    '<span class="pts">★ '+Number(q.stars)+(q.done?' · '+esc(t('doneMark')):'')+'</span></button>';
 }
 function normCquest(q){
-  return { id:q.id, name:q.name || '', name_ko:q.name_ko || '', steps:q.steps || '', steps_ko:q.steps_ko || '', stars:Number(q.stars) || 0, done:!!q.done, done_at:q.done_at || '' };
+  return { id:q.id, name:q.name || '', name_ko:q.name_ko || '', steps:q.steps || '', steps_ko:q.steps_ko || '', stars:Number(q.stars) || 0, done:!!q.done, done_at:q.done_at || '',
+    pending:!!q.pending && !q.done, pending_at:q.pending_at || '', reject_note:q.reject_note || '' };
 }
 function restLabel(day){
   const date = dateFromKey(day);
@@ -2913,7 +2944,7 @@ async function sendMath(){
 function pollMath(){
   if (mode !== 'app' || document.visibilityState !== 'visible') return;
   if ($('mathAskBox')) return;
-  const live = (S && S.math_questions || []).some(mathLive);
+  const live = (S && S.math_questions || []).some(mathLive) || pendingQuestCount() > 0;
   if (live || $('mathInbox')) refreshState();
 }
 function swipeBack(onBack){
@@ -3039,6 +3070,62 @@ document.addEventListener('click', e => {
   }
 });
 
+let cqNoFor = '';
+let cqNoDraft = '';
+let cqBusy = {};
+function paintCqCheck(force){
+  const box = $('cqCheckList');
+  if (!box) return;
+  const act = document.activeElement;
+  if (!force && act && act.tagName === 'TEXTAREA' && box.contains(act)) return;
+  const list = (S.custom_quests || []).filter(q => q.pending && !q.done);
+  if (!list.length){ box.innerHTML = '<p class="muted" style="margin:0">'+esc(t('cqCheckEmpty'))+'</p>'; return; }
+  box.innerHTML = list.map(q => {
+    const busy = !!cqBusy[q.id];
+    const asked = q.pending_at ? t('cqAskedAt').replace('{0}', mathWhen(q.pending_at)) : '';
+    const no = cqNoFor === q.id
+      ? '<div class="mq-quick"><button type="button" data-cqquick="1">'+esc(t('cqNoteQuick1'))+'</button><button type="button" data-cqquick="2">'+esc(t('cqNoteQuick2'))+'</button></div>'+
+        '<textarea id="cqNoteIn" maxlength="200" placeholder="'+esc(t('cqNotePh'))+'"></textarea>'+
+        '<div class="mq-acts"><button type="button" data-cqnosend="'+esc(q.id)+'"'+(busy?' disabled':'')+'>'+esc(t('cqNoteSend'))+'</button><button type="button" data-cqnocancel="1">'+esc(t('cancel'))+'</button></div>'
+      : '<div class="mq-acts"><button type="button" class="go" data-cqok="'+esc(q.id)+'"'+(busy?' disabled':'')+'>'+esc(t('cqApprove').replace('{0}', Number(q.stars)))+'</button>'+
+        '<button type="button" data-cqno="'+esc(q.id)+'"'+(busy?' disabled':'')+'>'+esc(t('cqNotYet'))+'</button></div>';
+    return '<div class="cqc"><div class="cqc-top"><b>'+esc(cqName(q))+' · ★'+Number(q.stars)+'</b><small>'+esc(asked)+'</small></div>'+no+'</div>';
+  }).join('');
+  const ta = $('cqNoteIn');
+  if (ta){ ta.value = cqNoDraft; ta.oninput = () => { cqNoDraft = ta.value; }; }
+}
+async function decideCquest(id, approve){
+  if (!id || !sessionPin || cqBusy[id]) return;
+  cqBusy[id] = true;
+  const note = String(cqNoDraft || '').trim().slice(0, 200);
+  paintCqCheck(true);
+  const res = await schedule(() => {
+    const cur = (S.custom_quests || []).find(x => x.id === id);
+    if (!cur) return;
+    cur.pending = false;
+    if (approve) cur.done = true; else cur.reject_note = note;
+  }, () => approve
+    ? rpc('tidy_cquest_approve', { p_callsign: callsign, p_today: today(), p_pin: sessionPin, p_id: id })
+    : rpc('tidy_cquest_reject', { p_callsign: callsign, p_today: today(), p_pin: sessionPin, p_id: id, p_note: note }), { quiet:true });
+  delete cqBusy[id];
+  if (isState(res)){
+    if (!approve){ cqNoFor = ''; cqNoDraft = ''; }
+    if ($('pErr')) $('pErr').textContent = approve ? t('cqApproved') : t('cqRejected');
+    if (approve){ try { playQuest(); } catch(e){} }
+  } else if ($('pErr')) $('pErr').textContent = errText((res && res.error) || 'network');
+  paintCqCheck(true);
+}
+document.addEventListener('click', e => {
+  const ok = e.target.closest('[data-cqok]');
+  if (ok){ decideCquest(ok.getAttribute('data-cqok'), true); return; }
+  const no = e.target.closest('[data-cqno]');
+  if (no){ cqNoFor = no.getAttribute('data-cqno'); cqNoDraft = ''; paintCqCheck(true); if ($('cqNoteIn')) $('cqNoteIn').focus(); return; }
+  const qk = e.target.closest('[data-cqquick]');
+  if (qk){ cqNoDraft = t('cqNoteQuick' + qk.getAttribute('data-cqquick')); if ($('cqNoteIn')) $('cqNoteIn').value = cqNoDraft; return; }
+  const send = e.target.closest('[data-cqnosend]');
+  if (send){ decideCquest(send.getAttribute('data-cqnosend'), false); return; }
+  if (e.target.closest('[data-cqnocancel]')){ cqNoFor = ''; cqNoDraft = ''; paintCqCheck(true); }
+});
 function refreshParent(){
   if ($('rlist')) paintParentRewards();
   if ($('qlist')) paintParentQuests();
@@ -3046,6 +3133,7 @@ function refreshParent(){
   if ($('pauseBox')) paintPause();
   if ($('restList')) paintRestDays();
   if ($('mathInbox')) paintMathInbox();
+  if ($('cqCheckList')) paintCqCheck();
 }
 function toggleQuest(id){
   if (!QUEST_IDS.includes(id) || !callsign) return;
@@ -3139,12 +3227,53 @@ function paintQuest(){
 function toggleCquest(id){
   const q = (S.custom_quests || []).find(x => x.id === id);
   if (!q || !callsign || String(id).indexOf('pending-') === 0) return;
+  if (q.done) return;
+  const asking = !q.pending;
+  schedule(() => {
+    const cur = (S.custom_quests || []).find(x => x.id === id);
+    if (cur){ cur.pending = asking; if (asking) cur.reject_note = ''; }
+  }, () => rpc('tidy_cquest_toggle', { p_callsign: callsign, p_today: today(), p_id: id }), {
+    celebrate(before, res){
+      const now = (res.custom_quests || []).find(x => x.id === id);
+      if (asking && now && now.pending){ toast(t('cqSentToast')); try { playTick(); } catch(e){} }
+    }
+  });
+}
+function legacyToggleCquest(id){
+  const q = (S.custom_quests || []).find(x => x.id === id);
+  if (!q || !callsign) return;
   const wasOn = !!q.done;
   schedule(() => {
     const cur = (S.custom_quests || []).find(x => x.id === id);
     if (cur) cur.done = !cur.done;
   }, () => rpc('tidy_cquest_toggle', { p_callsign: callsign, p_today: today(), p_id: id }), { fx: { kind:'cquest', id:id, wasOn:wasOn } });
 }
+function approveCquestHere(id){
+  const q = (S.custom_quests || []).find(x => x.id === id);
+  if (!q || q.done || !callsign) return;
+  askPin(t('cqDadHere'), t('cqDadHereDesc'), pin => schedule(() => {
+    const cur = (S.custom_quests || []).find(x => x.id === id);
+    if (cur){ cur.done = true; cur.pending = false; }
+  }, () => rpc('tidy_cquest_approve', { p_callsign: callsign, p_today: today(), p_pin: pin, p_id: id }), {
+    quiet: true,
+    celebrate(){ toast(t('cqApprovedToast').replace('{0}', cqName(q)).replace('{1}', Number(q.stars))); try { playQuest(); } catch(e){} try { confettiClear(); } catch(e){} }
+  }));
+}
+function noteQuestChecks(prev, next){
+  if (!Array.isArray(prev) || $('scrim')) return;
+  const old = new Map(prev.map(q => [q.id, q]));
+  (next || []).forEach(q => {
+    const o = old.get(q.id);
+    if (!o || !o.pending) return;
+    if (q.done){
+      toast(t('cqApprovedToast').replace('{0}', cqName(q)).replace('{1}', Number(q.stars)));
+      try { playQuest(); } catch(e){}
+    } else if (!q.pending){
+      toast(t('cqRejectedToast').replace('{0}', cqName(q)));
+    }
+  });
+}
+function pendingQuestCount(){ return (S && S.custom_quests || []).filter(q => q.pending && !q.done).length; }
 let cquestOpen = '';
 function openCquest(id){
   if (!(S.custom_quests || []).some(q => q.id === id)) return;
@@ -3157,14 +3286,28 @@ function paintCquest(){
   const q = (S.custom_quests || []).find(x => x.id === cquestOpen);
   if (!q){ cquestOpen = ''; return; }
   const shut = () => { cquestOpen = ''; close(); };
-  modal('<h2>'+esc(cqName(q))+'</h2><p class="muted steps">'+esc(cqSteps(q))+'</p>'+
-    '<div class="row">'+
-    (q.done ? '<button type="button" class="btn" id="cqUndo">'+esc(t('questUndo'))+'</button>'
-            : '<button type="button" class="btn star" id="cqDone">'+esc(t('cqDone').replace('{0}', Number(q.stars)))+'</button>')+
-    '<button type="button" class="btn alt" id="cqLater">'+esc(t('questLater'))+'</button></div>', shut);
+  let body = '';
+  if (!S.cq_ready){
+    body = '<div class="row">'+
+      (q.done ? '<button type="button" class="btn" id="cqUndo">'+esc(t('questUndo'))+'</button>'
+              : '<button type="button" class="btn star" id="cqDone">'+esc(t('cqDone').replace('{0}', Number(q.stars)))+'</button>')+
+      '<button type="button" class="btn alt" id="cqLater">'+esc(t('questLater'))+'</button></div>';
+  } else if (q.done) body = '<p style="margin:0;font-family:var(--display);font-size:18px;color:var(--mint)">'+esc(t('cqChecked'))+'</p>'+
+    '<div class="row"><button type="button" class="btn alt" id="cqLater">'+esc(t('close'))+'</button></div>';
+  else if (q.pending) body = '<p style="margin:0;font-family:var(--display);font-size:18px;color:var(--star-ink)">'+esc(t('cqWaiting'))+'</p>'+
+    '<button type="button" class="btn star" id="cqDadNow">'+esc(t('cqDadHere'))+'</button>'+
+    '<div class="row"><button type="button" class="btn alt" id="cqCancel">'+esc(t('cqCancelAsk'))+'</button><button type="button" class="btn alt" id="cqLater">'+esc(t('close'))+'</button></div>';
+  else body = (q.reject_note ? '<p class="err" style="margin:0">'+esc(t('cqNote').replace('{0}', q.reject_note))+'</p>' : '')+
+    '<button type="button" class="btn star" id="cqDone">'+esc(t('cqAsk'))+'</button>'+
+    '<p class="muted hint" style="margin:0;text-align:center">'+esc(t('cqAskSub').replace('{0}', Number(q.stars)))+'</p>'+
+    '<div class="row"><button type="button" class="btn alt" id="cqLater">'+esc(t('questLater'))+'</button></div>';
+  modal('<h2>'+esc(cqName(q))+'</h2><p class="muted steps">'+esc(cqSteps(q))+'</p>'+body, shut);
   $('cqLater').onclick = shut;
-  if ($('cqDone')) $('cqDone').onclick = () => { const id = q.id; shut(); toggleCquest(id); };
-  if ($('cqUndo')) $('cqUndo').onclick = () => { const id = q.id; shut(); toggleCquest(id); };
+  if ($('cqDone')) $('cqDone').onclick = () => { const id = q.id; shut(); if (S.cq_ready) toggleCquest(id); else legacyToggleCquest(id); };
+  if ($('cqUndo')) $('cqUndo').onclick = () => { const id = q.id; shut(); legacyToggleCquest(id); };
+  if ($('cqCancel')) $('cqCancel').onclick = () => { const id = q.id; shut(); toggleCquest(id); };
+  if ($('cqDadNow')) $('cqDadNow').onclick = () => { const id = q.id; cquestOpen = ''; approveCquestHere(id); };
+  if (typeof swipeBack === 'function') swipeBack(shut);
 }
 
 function askPin(title, desc, attempt){
@@ -3306,7 +3449,7 @@ function paintParentQuests(){
         (q.done ? '<p class="muted" style="margin:0">'+esc(t('pqStarsLock'))+'</p>' : '')+
         '<div class="edit-actions"><button type="button" id="qeSave">'+esc(t('saveReward'))+'</button><button type="button" id="qeCancel">'+esc(t('cancel'))+'</button></div></div>';
     }
-    return '<div class="qrow"><span class="qn">'+esc(cqName(q))+' · ★'+Number(q.stars)+' · '+esc(q.done ? t('doneMark') : t('pqOpen'))+'</span>'+
+    return '<div class="qrow"><span class="qn">'+esc(cqName(q))+' · ★'+Number(q.stars)+' · '+esc(q.done ? t('doneMark') : (q.pending ? t('cqWaiting') : t('pqOpen')))+'</span>'+
       (pending ? '' : '<button type="button" data-qedit="'+esc(q.id)+'">'+esc(t('editReward'))+'</button>'+
         (q.done ? '<button type="button" data-qreopen="'+esc(q.id)+'">'+esc(t('pqReopen'))+'</button>' : '')+
         '<button type="button" data-qdel="'+esc(q.id)+'">'+esc(t('remove'))+'</button>')+'</div>';
@@ -3508,6 +3651,8 @@ function parentPanel(){
   mathPhotos = {};
   mathBig = '';
   modal('<h2>'+esc(t('parentTitle'))+'</h2>'+
+    '<h3 style="font-size:17px">'+esc(t('cqCheckHead'))+'</h3>'+
+    '<div id="cqCheckList" style="display:flex;flex-direction:column;gap:8px"></div>'+
     '<h3 style="font-size:17px">'+esc(t('mathInbox'))+'</h3>'+
     '<div id="mathInbox" style="display:flex;flex-direction:column;gap:8px"></div>'+
     '<h3 style="font-size:17px">'+esc(t('adjustHead'))+'</h3>'+
@@ -3552,6 +3697,8 @@ function parentPanel(){
   paintPause();
   paintMathInbox();
   loadMathPhotos();
+  cqNoFor = '';
+  paintCqCheck();
   $('pClose').onclick = closeParent;
   $('adjGo').onclick = doAdjust;
   $('rAdd').onclick = doAdd;
