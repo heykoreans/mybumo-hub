@@ -187,6 +187,34 @@ body.times-open{overflow:hidden}
 .album-ask p{margin:0}
 .album-link{background:transparent;color:var(--ink);min-height:44px;padding:8px 4px;text-align:left}
 
+.math-card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.math-card > .btn{width:100%}
+.mq{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mq.wait{border-color:var(--star);background:var(--soft-star)}
+.mq.reply{border-color:var(--sky);background:var(--soft-sky)}
+.mq.closed{opacity:.6}
+.mq-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
+.mq-top b{font-family:var(--display);font-weight:400;font-size:16px;overflow-wrap:break-word;min-width:0}
+.mq-top small{color:var(--muted);font-size:13px;white-space:nowrap}
+.mq p{margin:0;overflow-wrap:break-word;min-width:0}
+.mq-dad{background:var(--card);border-radius:12px;padding:8px 10px;white-space:pre-wrap}
+.mq-acts{display:flex;flex-wrap:wrap;gap:8px}
+.mq-acts button{flex:1 1 140px;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px}
+.mq-acts button.go{background:var(--sky);border-color:var(--sky);color:#fff}
+.mq img{max-width:100%;border-radius:10px;display:block;background:var(--bg)}
+.mq img.thumb{width:120px;height:90px;object-fit:cover;cursor:zoom-in}
+.mq img.big{width:100%;height:auto;cursor:zoom-out}
+.mq-quick{display:flex;flex-wrap:wrap;gap:6px}
+.mq-quick button{min-height:40px;padding:6px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;border-radius:99px}
+.mk-chips{display:flex;flex-direction:column;gap:6px}
+.mk-chips button{min-height:48px;padding:8px 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-size:16px;border-radius:12px}
+.mk-chips button.on{border-color:var(--sky);background:var(--soft-sky)}
+.mk-tried{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:left;width:100%}
+.mk-tried .mark{width:24px;height:24px;flex:0 0 24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;background:var(--card)}
+.mk-tried.on{border-color:var(--mint);background:var(--soft-mint)}
+.mk-tried.on .mark{background:var(--mint);border-color:var(--mint);color:#fff}
+.mk-shot{width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--bg)}
+.mk-label{font-family:var(--display);font-size:16px;margin:4px 0 0}
 .bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pill{border-radius:14px;padding:12px;font-size:14px;background:var(--card);border:1px dashed var(--line);color:var(--muted);overflow-wrap:break-word}
 .pill.on{border:2px solid var(--star);background:var(--soft-star);color:var(--star-ink)}
@@ -390,6 +418,13 @@ body.guide-open .top-bar{z-index:25}
         <button type="button" class="btn star" id="timesReady">I'm ready!</button>
       </div>
     </div>
+    <div class="math-card" id="mathCard">
+      <div class="section-head"><h2><span aria-hidden="true">✏️ </span><span data-k="mathHead">Math homework help</span></h2></div>
+      <p class="muted hint" data-k="mathLead">Try it by yourself first. Still stuck? Ask Dad!</p>
+      <button type="button" class="btn" id="mathAskBtn" data-k="mathAsk">🙋 Ask Dad</button>
+      <div id="mathList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <input id="mathFile" class="file-hide" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+    </div>
     <div class="photo-block" id="bedPhotos">
       <div class="section-head"><h2><span aria-hidden="true">🌙 </span><span data-k="photoHead">Bedtime photos</span></h2><span class="photo-prog"><span class="muted" id="photoProg">0/5</span><span class="photo-earn" id="photoBonus" hidden>+1 ★ ✓</span></span></div>
       <p class="muted hint" data-k="photoLead">One photo for each spot before bed. 5 photos = +1 ★</p>
@@ -476,7 +511,7 @@ const ZONE_IDS = ['floor','bed','desk','dresser','toys'];
 const QUEST_IDS = ['audition','artbox','outside','labels','photo','donate'];
 const CATS = ['경험','특권','선물','용돈'];
 const LEVEL_AT = [0, 30, 80, 160, 300];
-const KNOWN_ERR = ['bad_pin','not_enough_stars','not_all_done','already_checked','callsign_taken','bad_callsign','bad_pin_format','family_not_found','bad_zone','bad_image','photo_not_found','server_error','bad_item_input','item_not_found','bad_quest_input','quest_not_found','bad_quest','bad_delta','reward_not_found','invalid_day','run_not_found','already_finished','challenge_done','bad_mode','rest_limit','rest_bad_day'];
+const KNOWN_ERR = ['bad_pin','not_enough_stars','not_all_done','already_checked','callsign_taken','bad_callsign','bad_pin_format','family_not_found','bad_zone','bad_image','photo_not_found','server_error','bad_item_input','item_not_found','bad_quest_input','quest_not_found','bad_quest','bad_delta','reward_not_found','invalid_day','run_not_found','already_finished','challenge_done','bad_mode','rest_limit','rest_bad_day','bad_math_input','math_too_many','math_not_found'];
 
 const STR = {
   ko: {
@@ -607,6 +642,24 @@ const STR = {
     toastQuest:'{0} 완료! 별 +10', toastParent:'부모님 확인 완료! 별 +2', toastRedeem:'{0} 교환 완료!',
     switchTitle:'다른 가족으로 바꿀까요?', switchDesc:'이 기기에 저장된 콜사인만 지워요. 별 기록은 그대로 남아요.', switchYes:'바꾸기',
     weekLetters:'일월화수목금토',
+    mathHead:'수학 숙제 도우미', mathLead:'먼저 혼자 해 보고, 그래도 막히면 아빠한테 물어봐!', mathAsk:'🙋 아빠한테 물어보기',
+    mathAskTitle:'🙋 아빠한테 물어보기', mathTried:'5분 동안 먼저 혼자 해 봤어요', mathKindQ:'어디가 어려워?',
+    mathKind_dont_get:'❓ 문제가 무슨 말인지 모르겠어요', mathKind_stuck:'🧱 풀다가 막혔어요', mathKind_check:'✔️ 답이 맞는지 봐 주세요',
+    mathPageLabel:'몇 쪽 몇 번?', mathPagePh:'예: 42쪽 5번',
+    mathPhotoBtn:'📷 문제 사진 찍기', mathPhotoRetake:'📷 다시 찍기', mathPhotoHint:'문제랑 내가 푼 부분이 잘 보이게 찍어요.',
+    mathNoteLabel:'더 하고 싶은 말 (안 써도 돼요)', mathNotePh:'예: 두 번째 줄부터 모르겠어요',
+    mathSend:'📨 보내기', mathSending:'보내는 중…', mathPhotoSending:'사진 보내는 중…',
+    mathSent:'보냈어! 📨 아빠가 곧 볼 거야. 기다리는 동안 다음 문제를 먼저 풀어 보자.',
+    mathPhotoFail:'질문은 보냈는데 사진은 안 올라갔어요. 아빠한테 직접 보여 줘요.',
+    mathPickKind:'어디가 어려운지 하나 골라 줘요.',
+    mathWaiting:'⏳ 아빠를 기다리는 중', mathReplied:'💬 아빠가 답했어요', mathDoneTag:'✅ 이해했어요', mathSelfTag:'😊 혼자 풀었어요', mathClosedTag:'✓ 끝',
+    mathGotIt:'👍 이해했어요!', mathFigured:'😊 혼자 풀었어요!', mathDad:'아빠', mathHasPhoto:'📷 사진 있음', mathTriedTag:'✅ 먼저 혼자 해 봤어요',
+    mathToastReply:'💬 아빠가 답장했어요!', mathToastSelf:'혼자 풀었구나! 멋져!',
+    mathInbox:'📩 수학 질문', mathInboxEmpty:'아직 질문이 없어요.', mathOlder:'끝난 질문',
+    mathReplyPh:'답장 쓰기', mathReplySend:'📨 답장 보내기', mathReplyDone:'✓ 끝내기', mathReplySent:'답장을 보냈어요.', mathMarkedDone:'끝난 질문으로 옮겼어요.',
+    mathQuick1:'같이 보자! 아빠한테 와.', mathQuick2:'잘했어! 한 단계만 다시 봐.', mathQuick3:'답 맞았어! 최고!',
+    mathPhotoLoading:'사진 불러오는 중…', mathPhotoErr:'사진을 불러오지 못했어요.', mathPhotoTap:'사진을 누르면 크게 봐요',
+    parentBadge:'부모님 설정 · 📩 {0}',
     err:{
       bad_pin:'비밀번호가 틀렸거나 여러 번 틀려서 10분간 잠겼어요',
       not_enough_stars:'별이 모자라서 이 보상으로 바꿀 수 없어요.',
@@ -635,6 +688,9 @@ const STR = {
       rest_limit:'그 달 쉬는 날 3번을 다 썼어요.',
       rest_bad_day:'14일 전부터 60일 후까지 고를 수 있어요.',
       bad_reward:'보상 이름은 1~60자, 별은 1~1000개로 입력해 주세요.',
+      bad_math_input:'쪽·번호는 40자, 메모는 300자까지 쓸 수 있어요.',
+      math_too_many:'잠깐! 10분에 5개까지 보낼 수 있어요.',
+      math_not_found:'그 질문을 찾지 못했어요.',
       network:'연결이 잠시 끊겼어요. 다시 눌러 주세요.'
     }
   },
@@ -768,6 +824,24 @@ const STR = {
     toastQuest:'{0} done! +10 stars', toastParent:'Parent check complete! +2 stars', toastRedeem:'{0} traded!',
     switchTitle:'Switch to another family?', switchDesc:'This only forgets the callsign on this device. Stars stay saved.', switchYes:'Switch',
     weekLetters:'SMTWTFS',
+    mathHead:'Math homework help', mathLead:'Try it by yourself first. Still stuck? Ask Dad!', mathAsk:'🙋 Ask Dad',
+    mathAskTitle:'🙋 Ask Dad', mathTried:'I tried by myself for 5 minutes first', mathKindQ:'What is tricky?',
+    mathKind_dont_get:'❓ I don\'t understand the question', mathKind_stuck:'🧱 I got stuck in the middle', mathKind_check:'✔️ Please check my answer',
+    mathPageLabel:'Which page and number?', mathPagePh:'e.g. p.42 #5',
+    mathPhotoBtn:'📷 Take a photo of the problem', mathPhotoRetake:'📷 Retake', mathPhotoHint:'Show the problem and your work clearly.',
+    mathNoteLabel:'Anything else? (optional)', mathNotePh:'e.g. I get lost at the second line',
+    mathSend:'📨 Send', mathSending:'Sending…', mathPhotoSending:'Sending photo…',
+    mathSent:'Sent! 📨 Dad will look soon. While you wait, try the next problem.',
+    mathPhotoFail:'Your question was sent, but the photo did not upload. Show Dad in person.',
+    mathPickKind:'Pick what is tricky first.',
+    mathWaiting:'⏳ Waiting for Dad', mathReplied:'💬 Dad replied', mathDoneTag:'✅ Got it', mathSelfTag:'😊 Solved it myself', mathClosedTag:'✓ Done',
+    mathGotIt:'👍 Got it!', mathFigured:'😊 I figured it out myself!', mathDad:'Dad', mathHasPhoto:'📷 Photo', mathTriedTag:'✅ Tried first',
+    mathToastReply:'💬 Dad replied!', mathToastSelf:'You solved it yourself! Awesome!',
+    mathInbox:'📩 Math questions', mathInboxEmpty:'No questions yet.', mathOlder:'Finished questions',
+    mathReplyPh:'Write a reply', mathReplySend:'📨 Send reply', mathReplyDone:'✓ Mark done', mathReplySent:'Reply sent.', mathMarkedDone:'Moved to finished questions.',
+    mathQuick1:'Let\'s look at it together! Come find me.', mathQuick2:'Great try! Check one step again.', mathQuick3:'Your answer is right! Awesome!',
+    mathPhotoLoading:'Loading photos…', mathPhotoErr:'Could not load the photo.', mathPhotoTap:'Tap a photo to make it bigger',
+    parentBadge:'Parent settings · 📩 {0}',
     err:{
       bad_pin:'Wrong PIN, or it is locked for 10 minutes after too many tries.',
       not_enough_stars:'Not enough stars for this reward yet.',
@@ -796,6 +870,9 @@ const STR = {
       rest_limit:'You used all 3 rest days for that month.',
       rest_bad_day:'Pick a date from 14 days ago to 60 days ahead.',
       bad_reward:'Use a reward name of 1–60 characters and a cost from 1 to 1000.',
+      bad_math_input:'Page up to 40 characters, note up to 300.',
+      math_too_many:'Wait a bit! You can send 5 questions every 10 minutes.',
+      math_not_found:'That question could not be found.',
       network:'The connection dropped. Please try again.'
     }
   }
@@ -970,6 +1047,8 @@ function applyLang(){
   if (albumOn) paintAlbum();
   if (timesOn) paintTimesGame();
   if (ledgerOpen) paintLedger();
+  if ($('mathAskBox')) paintMathAsk();
+  if ($('mathInbox')) paintMathInbox(true);
   if (guideAt >= 0) paintGuide();
   else if (questOpen) paintQuest();
   else if (cquestOpen) paintCquest();
@@ -1047,6 +1126,7 @@ function applyState(data){
   const prevPaused = !!(S && S.paused);
   const prevSince = S && S.paused_since;
   const prevRanges = S && S.pause_ranges;
+  const prevMath = S && S.math_questions;
   S = {
     child_name: data.child_name || '',
     stars: Number(data.stars),
@@ -1085,8 +1165,14 @@ function applyState(data){
       : (prevSince || null),
     pause_ranges: Object.prototype.hasOwnProperty.call(data, 'pause_ranges')
       ? normPauseRanges(data.pause_ranges)
-      : (Array.isArray(prevRanges) ? prevRanges.map(function(r){ return { start:r.start, end:r.end }; }) : [])
+      : (Array.isArray(prevRanges) ? prevRanges.map(function(r){ return { start:r.start, end:r.end }; }) : []),
+    math_questions: Object.prototype.hasOwnProperty.call(data, 'math_questions')
+      ? (Array.isArray(data.math_questions) ? data.math_questions.map(normMathQ).filter(q => q.id) : [])
+      : (Array.isArray(prevMath) ? prevMath.slice() : []),
+    math_open: Number.isFinite(Number(data.math_open)) ? Number(data.math_open) : 0,
+    math_ready: Object.prototype.hasOwnProperty.call(data, 'math_questions') || !!(S && S.math_ready)
   };
+  noteMathReplies(prevMath, S.math_questions);
   if (mode === 'app') render();
   refreshParent();
   syncLevelCue();
@@ -1381,6 +1467,7 @@ function render(){
   $('zones').innerHTML = ZONE_IDS.map(id => zoneCard(id, D)).join('');
   paintJournal(D);
   paintTimesCard();
+  paintMath();
   paintPhotos();
   $('allPill').className = 'pill'+(D.all_bonus?' on':'');
   $('allPill').textContent = D.all_bonus ? t('allOn') : t('allOff').replace('{0}', D.zones.length);
@@ -1417,6 +1504,11 @@ function render(){
   }).join('');
   $('log').innerHTML = logMarkup(S.ledger);
   if ($('csNote')) $('csNote').textContent = callsign ? '@'+callsign : '';
+  const pb = $('parentBtn');
+  if (pb){
+    const n = mathOpenCount();
+    pb.textContent = n ? t('parentBadge').replace('{0}', n) : t('parentBtn');
+  }
 }
 
 function burst(n, originEl){
@@ -2565,12 +2657,327 @@ async function setPause(on){
     if ($('pErr')) $('pErr').textContent = '';
   } else if ($('pErr')) $('pErr').textContent = errText((res && res.error) || 'network');
 }
+// ---------- Math homework help (Ask Dad) ----------
+const MATH_KINDS = ['dont_get','stuck','check'];
+let mathDraft = null;
+let mathPhotos = {};
+let mathPhotosLoading = false;
+let mathPhotosTried = {};
+let mathPhotosErr = false;
+let mathBig = '';
+let mathDrafts = {};
+let mathBusy = {};
+function normMathQ(q){
+  return {
+    id: String(q && q.id || ''),
+    created_at: (q && q.created_at) || '',
+    kind: MATH_KINDS.includes(q && q.kind) ? q.kind : 'stuck',
+    page: (q && q.page) || '',
+    note: (q && q.note) || '',
+    tried: !!(q && q.tried),
+    status: ['open','answered','done','self'].includes(q && q.status) ? q.status : 'open',
+    reply: (q && q.reply) || '',
+    replied_at: (q && q.replied_at) || '',
+    has_photo: !!(q && q.has_photo)
+  };
+}
+function mathOpenCount(){
+  return (S && S.math_questions || []).filter(q => q.status === 'open').length;
+}
+function mathLive(q){ return q.status === 'open' || q.status === 'answered'; }
+function noteMathReplies(prev, next){
+  if (!Array.isArray(prev) || $('mathInbox')) return;
+  const old = new Map(prev.map(q => [q.id, q]));
+  const fresh = (next || []).some(q => q.status === 'answered' && q.replied_at && (!old.has(q.id) || old.get(q.id).replied_at !== q.replied_at));
+  if (fresh){
+    toast(t('mathToastReply'));
+    try { playDing(); } catch(e){}
+  }
+}
+function mathKindLabel(kind){ return t('mathKind_' + kind); }
+function mathStatusTag(q){
+  if (q.status === 'open') return t('mathWaiting');
+  if (q.status === 'answered') return t('mathReplied');
+  if (q.status === 'self') return t('mathSelfTag');
+  return t('mathDoneTag');
+}
+function mathWhen(iso){
+  const d = localWhen(iso);
+  if (!d) return '';
+  const clock = clockLabel(d);
+  if (dkey(d) === today()) return clock;
+  return md(iso) + ' ' + clock;
+}
+function mathWhat(q){
+  return [mathKindLabel(q.kind), q.page].filter(Boolean).join(' · ');
+}
+function paintMath(){
+  const card = $('mathCard');
+  if (card) card.hidden = !(S && S.math_ready);
+  const box = $('mathList');
+  if (!box) return;
+  const live = (S.math_questions || []).filter(mathLive);
+  box.innerHTML = live.map(q => {
+    const cls = q.status === 'answered' ? 'mq reply' : 'mq wait';
+    const acts = q.status === 'answered'
+      ? '<button type="button" class="go" data-mgot="'+esc(q.id)+'">'+esc(t('mathGotIt'))+'</button>'
+      : '<button type="button" data-mself="'+esc(q.id)+'">'+esc(t('mathFigured'))+'</button>';
+    return '<div class="'+cls+'">'+
+      '<div class="mq-top"><b>'+esc(mathStatusTag(q))+'</b><small>'+esc(mathWhen(q.created_at))+'</small></div>'+
+      '<p>'+esc(mathWhat(q))+(q.has_photo ? ' · '+esc(t('mathHasPhoto')) : '')+'</p>'+
+      (q.note ? '<p class="muted">'+esc(q.note)+'</p>' : '')+
+      (q.reply ? '<p class="mq-dad"><b>'+esc(t('mathDad'))+':</b> '+esc(q.reply)+'</p>' : '')+
+      '<div class="mq-acts">'+acts+'</div>'+
+    '</div>';
+  }).join('');
+}
+function closeMathQ(id, how){
+  if (!id || !callsign || mathBusy[id]) return;
+  mathBusy[id] = true;
+  schedule(() => {
+    (S.math_questions || []).forEach(q => { if (q.id === id) q.status = how === 'self' ? 'self' : 'done'; });
+  }, () => rpc('tidy_math_close', { p_callsign: callsign, p_today: today(), p_id: id, p_how: how }), {
+    celebrate(){ if (how === 'self') toast(t('mathToastSelf')); }
+  }).finally(() => { delete mathBusy[id]; });
+  try { playTick(); } catch(e){}
+}
+function openMathAsk(){
+  if (!callsign) return;
+  questOpen = '';
+  cquestOpen = '';
+  mathDraft = { kind:'', tried:false, page:'', note:'', image:'', thumb:'', busy:false, stage:'', done:false, photoFail:false, err:'' };
+  paintMathAsk();
+}
+function closeMathAsk(){
+  if (mathDraft && mathDraft.busy) return;
+  mathDraft = null;
+  close();
+}
+function paintMathAsk(){
+  if (!mathDraft) return;
+  const d = mathDraft;
+  if (d.done){
+    modal('<div id="mathAskBox" style="display:flex;flex-direction:column;gap:12px">'+
+      '<h2>'+esc(t('mathAskTitle'))+'</h2>'+
+      '<p style="margin:0;font-size:18px">'+esc(t('mathSent'))+'</p>'+
+      (d.photoFail ? '<p class="err" style="margin:0">'+esc(t('mathPhotoFail'))+'</p>' : '')+
+      '<button type="button" class="btn" id="mathOk">'+esc(t('ok'))+'</button></div>', closeMathAsk);
+    $('mathOk').onclick = closeMathAsk;
+    swipeBack(closeMathAsk);
+    return;
+  }
+  const chips = MATH_KINDS.map(k => '<button type="button" data-mkind="'+k+'" class="'+(d.kind===k?'on':'')+'" aria-pressed="'+(d.kind===k?'true':'false')+'"'+(d.busy?' disabled':'')+'>'+esc(mathKindLabel(k))+'</button>').join('');
+  const sendLabel = d.busy ? (d.stage === 'photo' ? t('mathPhotoSending') : t('mathSending')) : t('mathSend');
+  modal('<div id="mathAskBox" style="display:flex;flex-direction:column;gap:10px">'+
+    '<h2>'+esc(t('mathAskTitle'))+'</h2>'+
+    '<button type="button" class="mk-tried'+(d.tried?' on':'')+'" id="mathTried" aria-pressed="'+(d.tried?'true':'false')+'"'+(d.busy?' disabled':'')+'><span class="mark">✓</span><span>'+esc(t('mathTried'))+'</span></button>'+
+    '<p class="mk-label">'+esc(t('mathKindQ'))+'</p>'+
+    '<div class="mk-chips">'+chips+'</div>'+
+    '<p class="mk-label">'+esc(t('mathPageLabel'))+'</p>'+
+    '<input id="mathPage" maxlength="40" autocomplete="off" placeholder="'+esc(t('mathPagePh'))+'"'+(d.busy?' disabled':'')+'>'+
+    (d.thumb ? '<img class="mk-shot" alt="" src="'+d.thumb+'">' : '')+
+    '<button type="button" class="btn alt" id="mathShot"'+(d.busy?' disabled':'')+'>'+esc(d.thumb ? t('mathPhotoRetake') : t('mathPhotoBtn'))+'</button>'+
+    '<p class="muted hint" style="margin:0">'+esc(t('mathPhotoHint'))+'</p>'+
+    '<p class="mk-label">'+esc(t('mathNoteLabel'))+'</p>'+
+    '<textarea id="mathNote" maxlength="300" placeholder="'+esc(t('mathNotePh'))+'"'+(d.busy?' disabled':'')+'></textarea>'+
+    '<div class="err" id="mathErr" aria-live="polite">'+esc(d.err)+'</div>'+
+    '<div class="row"><button type="button" class="btn alt" id="mathCancel"'+(d.busy?' disabled':'')+'>'+esc(t('cancel'))+'</button>'+
+    '<button type="button" class="btn" id="mathSend"'+(d.busy?' disabled':'')+'>'+(d.busy?'<span class="spin" aria-hidden="true"></span> ':'')+esc(sendLabel)+'</button></div>'+
+    '</div>', closeMathAsk);
+  $('mathPage').value = d.page;
+  $('mathNote').value = d.note;
+  $('mathPage').oninput = () => { d.page = $('mathPage').value; };
+  $('mathNote').oninput = () => { d.note = $('mathNote').value; };
+  $('mathTried').onclick = () => { d.tried = !d.tried; paintMathAsk(); };
+  $('mathShot').onclick = () => { const f = $('mathFile'); if (f) f.click(); };
+  $('mathCancel').onclick = closeMathAsk;
+  $('mathSend').onclick = sendMath;
+  $('mathAskBox').querySelectorAll('[data-mkind]').forEach(b => {
+    b.onclick = () => { d.kind = b.getAttribute('data-mkind'); d.err = ''; paintMathAsk(); };
+  });
+  swipeBack(closeMathAsk);
+}
+async function onMathFile(){
+  const input = $('mathFile');
+  const file = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!file || !mathDraft || mathDraft.busy) return;
+  try{
+    const payload = await makePhotoPayload(file);
+    if (!mathDraft) return;
+    mathDraft.image = payload.image;
+    mathDraft.thumb = payload.thumb;
+    mathDraft.err = '';
+  }catch(e){
+    if (mathDraft) mathDraft.err = errText('bad_image');
+  }
+  paintMathAsk();
+}
+async function sendMath(){
+  const d = mathDraft;
+  if (!d || d.busy || !callsign) return;
+  if (!d.kind){ d.err = t('mathPickKind'); paintMathAsk(); return; }
+  d.busy = true; d.stage = 'q'; d.err = '';
+  paintMathAsk();
+  const res = await rpc('tidy_math_ask', {
+    p_callsign: callsign, p_today: today(), p_kind: d.kind,
+    p_page: d.page.trim().slice(0, 40), p_note: d.note.trim().slice(0, 300), p_tried: !!d.tried
+  });
+  if (mathDraft !== d) return;
+  if (!(res && res.ok && res.question_id)){
+    d.busy = false; d.stage = '';
+    d.err = errText((res && res.error) || 'network');
+    paintMathAsk();
+    return;
+  }
+  if (isState(res.state) && pending === 0) applyState(res.state);
+  if (d.image){
+    d.stage = 'photo';
+    paintMathAsk();
+    const r2 = await photoApi({ action:'math_photo', callsign: callsign, today: today(), id: res.question_id, image: d.image, thumb: d.thumb });
+    if (isState(r2) && pending === 0) applyState(r2);
+    else if (!isState(r2)) d.photoFail = true;
+  }
+  d.busy = false; d.stage = ''; d.done = true;
+  try { playPop(); } catch(e){}
+  if (mathDraft === d) paintMathAsk();
+}
+function pollMath(){
+  if (mode !== 'app' || document.visibilityState !== 'visible') return;
+  if ($('mathAskBox')) return;
+  const live = (S && S.math_questions || []).some(mathLive);
+  if (live || $('mathInbox')) refreshState();
+}
+function swipeBack(onBack){
+  const scrim = $('scrim');
+  const box = scrim && scrim.querySelector('.modal');
+  if (!box) return;
+  let sx = 0, sy = 0, on = false;
+  box.addEventListener('touchstart', e => {
+    const p = e.touches && e.touches[0];
+    if (!p) return;
+    sx = p.clientX; sy = p.clientY; on = true;
+  }, { passive:true });
+  box.addEventListener('touchend', e => {
+    if (!on) return;
+    on = false;
+    const p = e.changedTouches && e.changedTouches[0];
+    if (!p) return;
+    const dx = p.clientX - sx, dy = p.clientY - sy;
+    if (dx > 90 && Math.abs(dy) < 60) onBack();
+  }, { passive:true });
+}
+// ----- parent inbox -----
+function paintMathInbox(force){
+  const box = $('mathInbox');
+  if (!box) return;
+  const act = document.activeElement;
+  if (!force && act && act.tagName === 'TEXTAREA' && box.contains(act)) return;
+  const all = S.math_questions || [];
+  if (!all.length){ box.innerHTML = '<p class="muted" style="margin:0">'+esc(t('mathInboxEmpty'))+'</p>'; return; }
+  const live = all.filter(mathLive).sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1));
+  const done = all.filter(q => !mathLive(q)).slice(0, 10);
+  const photoHint = all.some(q => q.has_photo) ? '<p class="muted hint" style="margin:0">'+esc(mathPhotosLoading ? t('mathPhotoLoading') : (mathPhotosErr ? t('mathPhotoErr') : t('mathPhotoTap')))+'</p>' : '';
+  box.innerHTML = photoHint + live.map(q => mathInboxItem(q, true)).join('') +
+    (done.length ? '<details class="done-fold"><summary>'+esc(t('mathOlder'))+' ('+done.length+')</summary><div style="display:flex;flex-direction:column;gap:8px;padding:0 10px 12px">'+done.map(q => mathInboxItem(q, false)).join('')+'</div></details>' : '');
+  box.querySelectorAll('textarea[data-mdraft]').forEach(el => {
+    const id = el.getAttribute('data-mdraft');
+    el.value = mathDrafts[id] || '';
+    el.oninput = () => { mathDrafts[id] = el.value; };
+  });
+  const missing = all.some(q => q.has_photo && !mathPhotos[q.id] && !mathPhotosTried[q.id]);
+  if (missing && !mathPhotosLoading) loadMathPhotos();
+}
+function mathInboxItem(q, live){
+  const cls = !live ? 'mq closed' : (q.status === 'open' ? 'mq wait' : 'mq reply');
+  const ph = mathPhotos[q.id];
+  const img = (q.has_photo && ph && (ph.thumb_url || ph.url))
+    ? '<img alt="" data-mimg="'+esc(q.id)+'" class="'+(mathBig === q.id ? 'big' : 'thumb')+'" src="'+esc(mathBig === q.id ? (ph.url || ph.thumb_url) : (ph.thumb_url || ph.url))+'">'
+    : '';
+  const busy = !!mathBusy[q.id];
+  const reply = live
+    ? '<div class="mq-quick">'+[1,2,3].map(n => '<button type="button" data-mquick="'+esc(q.id)+'" data-n="'+n+'">'+esc(t('mathQuick'+n))+'</button>').join('')+'</div>'+
+      '<textarea data-mdraft="'+esc(q.id)+'" maxlength="500" placeholder="'+esc(t('mathReplyPh'))+'"></textarea>'+
+      '<div class="mq-acts"><button type="button" class="go" data-msend="'+esc(q.id)+'"'+(busy?' disabled':'')+'>'+esc(t('mathReplySend'))+'</button>'+
+      '<button type="button" data-mdone="'+esc(q.id)+'"'+(busy?' disabled':'')+'>'+esc(t('mathReplyDone'))+'</button></div>'
+    : '';
+  return '<div class="'+cls+'">'+
+    '<div class="mq-top"><b>'+esc(mathStatusTag(q))+'</b><small>'+esc(mathWhen(q.created_at))+'</small></div>'+
+    '<p>'+esc(mathWhat(q))+'</p>'+
+    (q.tried ? '<p class="muted">'+esc(t('mathTriedTag'))+'</p>' : '')+
+    (q.note ? '<p>'+esc(q.note)+'</p>' : '')+
+    img+
+    (q.reply ? '<p class="mq-dad"><b>'+esc(t('mathDad'))+':</b> '+esc(q.reply)+'</p>' : '')+
+    reply+
+  '</div>';
+}
+async function loadMathPhotos(){
+  if (!sessionPin || !callsign || mathPhotosLoading) return;
+  const want = (S.math_questions || []).filter(q => q.has_photo);
+  if (!want.length) return;
+  want.forEach(q => { mathPhotosTried[q.id] = true; });
+  mathPhotosLoading = true;
+  mathPhotosErr = false;
+  paintMathInbox();
+  const r = await photoApi({ action:'math_list', callsign: callsign, today: today(), pin: sessionPin });
+  mathPhotosLoading = false;
+  if (r && r.ok && Array.isArray(r.photos)){
+    r.photos.forEach(p => { if (p && p.id) mathPhotos[String(p.id)] = { url: p.url || '', thumb_url: p.thumb_url || '' }; });
+  } else mathPhotosErr = true;
+  paintMathInbox();
+}
+async function sendMathReply(id, done){
+  if (!id || !sessionPin || mathBusy[id]) return;
+  const text = String(mathDrafts[id] || '').trim().slice(0, 500);
+  if (!text && !done) return;
+  mathBusy[id] = true;
+  paintMathInbox(true);
+  const res = await schedule(() => {
+    (S.math_questions || []).forEach(q => {
+      if (q.id !== id) return;
+      if (text){ q.reply = text; q.replied_at = new Date().toISOString(); if (q.status === 'open') q.status = 'answered'; }
+      if (done) q.status = 'done';
+    });
+  }, () => rpc('tidy_math_reply', { p_callsign: callsign, p_today: today(), p_pin: sessionPin, p_id: id, p_reply: text, p_done: !!done }), { quiet:true });
+  delete mathBusy[id];
+  if (isState(res)){
+    delete mathDrafts[id];
+    if ($('pErr')) $('pErr').textContent = done ? t('mathMarkedDone') : t('mathReplySent');
+  } else if ($('pErr')) $('pErr').textContent = errText((res && res.error) || 'network');
+  paintMathInbox(true);
+}
+document.addEventListener('click', e => {
+  const got = e.target.closest('[data-mgot]');
+  if (got){ closeMathQ(got.getAttribute('data-mgot'), 'got_it'); return; }
+  const self = e.target.closest('[data-mself]');
+  if (self){ closeMathQ(self.getAttribute('data-mself'), 'self'); return; }
+  const quick = e.target.closest('[data-mquick]');
+  if (quick){
+    const id = quick.getAttribute('data-mquick');
+    mathDrafts[id] = t('mathQuick' + quick.getAttribute('data-n'));
+    const ta = document.querySelector('textarea[data-mdraft="'+CSS.escape(id)+'"]');
+    if (ta) ta.value = mathDrafts[id];
+    return;
+  }
+  const send = e.target.closest('[data-msend]');
+  if (send){ sendMathReply(send.getAttribute('data-msend'), false); return; }
+  const fin = e.target.closest('[data-mdone]');
+  if (fin){ sendMathReply(fin.getAttribute('data-mdone'), true); return; }
+  const im = e.target.closest('[data-mimg]');
+  if (im){
+    const id = im.getAttribute('data-mimg');
+    mathBig = mathBig === id ? '' : id;
+    paintMathInbox(true);
+  }
+});
+
 function refreshParent(){
   if ($('rlist')) paintParentRewards();
   if ($('qlist')) paintParentQuests();
   if ($('clist')) paintParentChecks();
   if ($('pauseBox')) paintPause();
   if ($('restList')) paintRestDays();
+  if ($('mathInbox')) paintMathInbox();
 }
 function toggleQuest(id){
   if (!QUEST_IDS.includes(id) || !callsign) return;
@@ -3030,7 +3437,11 @@ function parentPanel(){
   closeAlbum();
   const opts = CATS.map(c => '<option value="'+c+'">'+esc(STR[lang].cats[c])+'</option>').join('');
   const zones = ZONE_IDS.map(id => '<option value="'+id+'">'+esc(STR[lang].zones[id].name)+'</option>').join('');
+  mathPhotos = {};
+  mathBig = '';
   modal('<h2>'+esc(t('parentTitle'))+'</h2>'+
+    '<h3 style="font-size:17px">'+esc(t('mathInbox'))+'</h3>'+
+    '<div id="mathInbox" style="display:flex;flex-direction:column;gap:8px"></div>'+
     '<h3 style="font-size:17px">'+esc(t('adjustHead'))+'</h3>'+
     '<div class="row"><input id="adjN" type="number" inputmode="numeric" placeholder="'+esc(t('adjPh'))+'"><input id="adjT" maxlength="40" placeholder="'+esc(t('reasonPh'))+'"></div>'+
     '<button type="button" class="btn" id="adjGo">'+esc(t('adjGo'))+'</button>'+
@@ -3071,6 +3482,8 @@ function parentPanel(){
   paintParentRewards();
   paintRestDays();
   paintPause();
+  paintMathInbox();
+  loadMathPhotos();
   $('pClose').onclick = closeParent;
   $('adjGo').onclick = doAdjust;
   $('rAdd').onclick = doAdd;
@@ -3802,6 +4215,9 @@ $('photoFile').addEventListener('change', () => {
   input.value = '';
   if (file && zone) uploadPhoto(zone, file);
 });
+$('mathAskBtn').onclick = openMathAsk;
+$('mathFile').addEventListener('change', onMathFile);
+setInterval(pollMath, 30000);
 $('parentCheck').onclick = onParentCheck;
 $('parentBtn').onclick = onParentOpen;
 $('switchBtn').onclick = onSwitch;
