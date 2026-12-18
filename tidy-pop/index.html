@@ -138,6 +138,13 @@ a{color:var(--sky)}
 .tgrid .c{border:1px dashed var(--line);color:transparent;background:var(--card)}
 .tgrid .c.l{border:1px solid var(--star);background:var(--soft-star);color:var(--star-ink);opacity:.75}
 .tgrid .c.m{border:1px solid var(--mint);background:var(--mint);color:#fff}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:0}
+.tlegend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px dashed var(--line);background:var(--card)}
+.tlegend i.m{background:var(--mint);border:1px solid var(--mint)}
+.tlegend i.l{background:var(--soft-star);border:1px solid var(--star)}
+.tsteps{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.tsteps li{overflow-wrap:break-word}
+.tgrid .c{cursor:pointer}
 .tgoal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .tgoal .bar{flex:1 1 120px;height:10px}
 .tgoal .bar i{background:var(--mint)}
@@ -422,8 +429,15 @@ body.guide-open .top-bar{z-index:25}
       <div class="section-head"><h2><span aria-hidden="true">🧮 </span><span data-k="timesHead">Times Tables</span></h2></div>
       <div class="tgrid-wrap" id="timesChart">
         <div class="tgrid-head"><b data-k="timesChart">My times table chart</b><span class="muted" id="timesChartCount"></span></div>
+        <p class="tlegend"><span><i class="m"></i><span data-k="timesLegM">Memorized</span></span><span><i class="l"></i><span data-k="timesLegL">Practicing</span></span><span><i></i><span data-k="timesLegN">Not yet</span></span></p>
         <div class="tgrid" id="timesGrid"></div>
-        <p class="muted hint" data-k="timesChartHint">Answer a cell right 3 times in a row within 5 seconds to color it in. Finish a whole row = +5 ★</p>
+        <ol class="tsteps">
+          <li data-k="timesStep1">Tap a row number (like 8) to practice that table. Tap All for every table.</li>
+          <li data-k="timesStep2">Press Practice and answer 5 questions.</li>
+          <li data-k="timesStep3">Get the same cell right 3 times in a row, each within 5 seconds, and it turns green.</li>
+          <li data-k="timesStep4">Turn a whole row green = +5 ★. Practice 3 rounds a day = +1 ★.</li>
+        </ol>
+        <p class="muted hint" data-k="timesTapCell">Tap any cell to see how it is going.</p>
       </div>
       <p class="times-kicker" data-k="timesFirst">Practice first!</p>
       <div class="times-chips" id="timesChips"></div>
@@ -688,6 +702,13 @@ const STR = {
     timesGoal:'오늘 연습 {0}/3판 · 3판 하면 +1 ★', timesGoalDone:'🎯 오늘 연습 목표 달성! +1 ★ ✓',
     timesNewCells:'✨ 완성판에 새로 채운 칸: {0}', timesRowDone:'🏆 {0}단 완성! +5 ★', timesGoalWin:'🎯 연습 3판 달성! +1 ★',
     timesLimit:'{0}초',
+    timesLegM:'외웠어요', timesLegL:'연습 중', timesLegN:'아직',
+    timesStep1:'외우고 싶은 단의 왼쪽 숫자(예: 8)를 눌러요. 전부 섞어서 하려면 "전체"를 눌러요.',
+    timesStep2:'아래 "연습하기"를 누르고 5문제를 풀어요.',
+    timesStep3:'같은 칸을 5초 안에 3번 연속 맞히면 초록색이 돼요.',
+    timesStep4:'한 줄을 모두 초록색으로 만들면 +5 ★, 하루 연습 3판이면 +1 ★예요.',
+    timesTapCell:'칸을 누르면 그 칸이 어떤 상태인지 알려 줘요.',
+    timesCellM:'{0} = {1} · 외웠어요! ✅', timesCellL:'{0} = {1} · 연습 중이에요. 5초 안에 3번 연속 맞히면 초록색!', timesCellN:'{0} · 아직 안 해 봤어요. 이 단을 연습해 봐요!',
     err:{
       bad_pin:'비밀번호가 틀렸거나 여러 번 틀려서 10분간 잠겼어요',
       not_enough_stars:'별이 모자라서 이 보상으로 바꿀 수 없어요.',
@@ -875,6 +896,13 @@ const STR = {
     timesGoal:'Practice today {0}/3 · 3 rounds = +1 ★', timesGoalDone:'🎯 Practice goal done! +1 ★ ✓',
     timesNewCells:'✨ New on your chart: {0}', timesRowDone:'🏆 The {0} table is complete! +5 ★', timesGoalWin:'🎯 3 practice rounds done! +1 ★',
     timesLimit:'{0}s',
+    timesLegM:'Memorized', timesLegL:'Practicing', timesLegN:'Not yet',
+    timesStep1:'Tap a row number (like 8) to practice that table. Tap All to mix every table.',
+    timesStep2:'Press Practice below and answer 5 questions.',
+    timesStep3:'Get the same cell right 3 times in a row, each within 5 seconds, and it turns green.',
+    timesStep4:'Turn a whole row green = +5 ★. Practice 3 rounds a day = +1 ★.',
+    timesTapCell:'Tap any cell to see how it is going.',
+    timesCellM:'{0} = {1} · Memorized! ✅', timesCellL:'{0} = {1} · Practicing. Get it right 3 times in a row within 5 seconds to turn it green!', timesCellN:'{0} · Not tried yet. Practice this table!',
     err:{
       bad_pin:'Wrong PIN, or it is locked for 10 minutes after too many tries.',
       not_enough_stars:'Not enough stars for this reward yet.',
@@ -3686,7 +3714,7 @@ function paintTimesChart(){
       if (st === 'mastered') mastered++;
       else rowFull = false;
       const cls = st === 'mastered' ? 'c m' : (st === 'learning' ? 'c l' : 'c');
-      cells += '<span class="' + cls + '" aria-label="' + a + ' × ' + b + '">' + (st === 'new' ? '' : (a * b)) + '</span>';
+      cells += '<span class="' + cls + '" data-tcell="' + a + 'x' + b + '" data-ts="' + st + '" role="button" aria-label="' + a + ' × ' + b + '">' + (st === 'new' ? '' : (a * b)) + '</span>';
     }
     const on = timesPick.indexOf(a) >= 0;
     html += '<button type="button" class="th' + (on ? ' on' : '') + (rowFull ? ' full' : '') + '" data-trow="' + a + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t('timesRowTap').replace('{0}', a)) + '">' + a + (rowFull ? '✓' : '') + '</button>' + cells;
@@ -3696,6 +3724,16 @@ function paintTimesChart(){
   if (cnt) cnt.textContent = t('timesChartCount').replace('{0}', mastered);
 }
 function onTimesRow(e){
+  const cell = e.target.closest('[data-tcell]');
+  if (cell){
+    const parts = cell.getAttribute('data-tcell').split('x');
+    const a = Number(parts[0]), b2 = Number(parts[1]);
+    const st = cell.getAttribute('data-ts');
+    const eq = a + ' × ' + b2;
+    const key = st === 'mastered' ? 'timesCellM' : (st === 'learning' ? 'timesCellL' : 'timesCellN');
+    toast(t(key).replace('{0}', eq).replace('{1}', a * b2));
+    return;
+  }
   const b = e.target.closest('[data-trow]');
   if (!b) return;
   const n = Number(b.getAttribute('data-trow'));
