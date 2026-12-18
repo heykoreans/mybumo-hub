@@ -125,6 +125,23 @@ a{color:var(--sky)}
 .times-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .times-card .times-actions .btn{width:auto;flex:1 1 160px}
 .times-actions .hint{margin:0;flex:1 1 140px}
+.tgrid-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tgrid-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tgrid-head b{font-family:var(--display);font-weight:400;font-size:17px}
+.tgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;min-width:0;width:100%;max-width:460px}
+.tgrid span,.tgrid button{aspect-ratio:1/1;min-width:0;display:grid;place-items:center;border-radius:7px;font-family:var(--display);font-size:clamp(11px,2.9vw,16px);line-height:1;padding:0}
+.tgrid .th{color:var(--muted);background:transparent}
+.tgrid button.th{border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tgrid button.th.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.tgrid button.th.full{border-color:var(--mint);color:var(--mint)}
+.tgrid button.th.full.on{color:#fff}
+.tgrid .c{border:1px dashed var(--line);color:transparent;background:var(--card)}
+.tgrid .c.l{border:1px solid var(--star);background:var(--soft-star);color:var(--star-ink);opacity:.75}
+.tgrid .c.m{border:1px solid var(--mint);background:var(--mint);color:#fff}
+.tgoal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tgoal .bar{flex:1 1 120px;height:10px}
+.tgoal .bar i{background:var(--mint)}
+.times-win{font-family:var(--display);font-size:clamp(18px,3.4vh,26px);line-height:1.25;text-align:center;margin:0;color:var(--star-ink);overflow-wrap:break-word}
 .times-real{background:var(--soft-star);border:2px solid var(--star);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .times-badge{margin:0;font-family:var(--display);font-size:18px;color:var(--star-ink);overflow-wrap:break-word}
 .times-mode{font-family:var(--display);font-size:clamp(16px,2.8vh,22px);line-height:1.15;min-width:0;overflow-wrap:anywhere}
@@ -403,12 +420,18 @@ body.guide-open .top-bar{z-index:25}
     </button>
     <div class="times-card" id="timesCard">
       <div class="section-head"><h2><span aria-hidden="true">🧮 </span><span data-k="timesHead">Times Tables</span></h2></div>
+      <div class="tgrid-wrap" id="timesChart">
+        <div class="tgrid-head"><b data-k="timesChart">My times table chart</b><span class="muted" id="timesChartCount"></span></div>
+        <div class="tgrid" id="timesGrid"></div>
+        <p class="muted hint" data-k="timesChartHint">Answer a cell right 3 times in a row within 5 seconds to color it in. Finish a whole row = +5 ★</p>
+      </div>
       <p class="times-kicker" data-k="timesFirst">Practice first!</p>
       <div class="times-chips" id="timesChips"></div>
       <div class="times-actions">
         <button type="button" class="btn" id="timesPracticeBtn">Practice</button>
         <p class="muted hint" data-k="timesFree">No stars, play as much as you like</p>
       </div>
+      <div class="tgoal" id="timesGoal"><span id="timesGoalText"></span><span class="bar"><i id="timesGoalBar" style="width:0"></i></span></div>
       <p class="muted hint" id="timesCount"></p>
       <div class="times-real" id="timesReal">
         <p class="times-badge" id="timesBadge"></p>
@@ -660,6 +683,11 @@ const STR = {
     mathQuick1:'같이 보자! 아빠한테 와.', mathQuick2:'잘했어! 한 단계만 다시 봐.', mathQuick3:'답 맞았어! 최고!',
     mathPhotoLoading:'사진 불러오는 중…', mathPhotoErr:'사진을 불러오지 못했어요.', mathPhotoTap:'사진을 누르면 크게 봐요',
     parentBadge:'부모님 설정 · 📩 {0}',
+    timesChart:'나의 구구단 완성판', timesChartCount:'외운 칸 {0}/64', timesChartHint:'한 칸을 5초 안에 3번 연속 맞히면 색이 채워져요. 한 줄을 다 채우면 +5 ★',
+    timesRowTap:'{0}단 연습 고르기',
+    timesGoal:'오늘 연습 {0}/3판 · 3판 하면 +1 ★', timesGoalDone:'🎯 오늘 연습 목표 달성! +1 ★ ✓',
+    timesNewCells:'✨ 완성판에 새로 채운 칸: {0}', timesRowDone:'🏆 {0}단 완성! +5 ★', timesGoalWin:'🎯 연습 3판 달성! +1 ★',
+    timesLimit:'{0}초',
     err:{
       bad_pin:'비밀번호가 틀렸거나 여러 번 틀려서 10분간 잠겼어요',
       not_enough_stars:'별이 모자라서 이 보상으로 바꿀 수 없어요.',
@@ -842,6 +870,11 @@ const STR = {
     mathQuick1:'Let\'s look at it together! Come find me.', mathQuick2:'Great try! Check one step again.', mathQuick3:'Your answer is right! Awesome!',
     mathPhotoLoading:'Loading photos…', mathPhotoErr:'Could not load the photo.', mathPhotoTap:'Tap a photo to make it bigger',
     parentBadge:'Parent settings · 📩 {0}',
+    timesChart:'My times table chart', timesChartCount:'Mastered {0}/64', timesChartHint:'Answer a cell right 3 times in a row within 5 seconds to color it in. Finish a whole row = +5 ★',
+    timesRowTap:'Pick the {0} table to practice',
+    timesGoal:'Practice today {0}/3 · 3 rounds = +1 ★', timesGoalDone:'🎯 Practice goal done! +1 ★ ✓',
+    timesNewCells:'✨ New on your chart: {0}', timesRowDone:'🏆 The {0} table is complete! +5 ★', timesGoalWin:'🎯 3 practice rounds done! +1 ★',
+    timesLimit:'{0}s',
     err:{
       bad_pin:'Wrong PIN, or it is locked for 10 minutes after too many tries.',
       not_enough_stars:'Not enough stars for this reward yet.',
@@ -945,6 +978,8 @@ let timesPopMem = '';
 let timesWant = 'practice';
 let timesTables = null;
 let timesPick = [];
+let timesMs = [null, null, null, null, null];
+let timesQStart = 0;
 let levelCueRank = null;
 let levelSeenMem = null;
 const busyItems = new Set();
@@ -1009,6 +1044,8 @@ function showReason(reason){
   if (s === '저널 체크 취소') return 'Journal undone';
   if (s === '자기 전 사진 5장') return 'Bedtime photos 5/5';
   if ((m = s.match(/^구구단 도전 (\d+)\/5$/))) return 'Times tables ' + m[1] + '/5';
+  if ((m = s.match(/^구구단 (\d)단 완성$/))) return 'Times table ' + m[1] + ' complete';
+  if (s === '구구단 연습 3판') return 'Times practice 3 rounds';
   if ((m = s.match(/^퀘스트: (.+)$/))) return 'Quest: ' + (QUEST_EN[m[1]] || m[1]);
   if ((m = s.match(/^(.+) 취소$/)) && QUEST_EN[m[1]]) return QUEST_EN[m[1]] + ' undone';
   if ((m = s.match(/^교환: (.+)$/))) return 'Traded: ' + (REWARD_EN[m[1]] || m[1]);
@@ -1170,7 +1207,10 @@ function applyState(data){
       ? (Array.isArray(data.math_questions) ? data.math_questions.map(normMathQ).filter(q => q.id) : [])
       : (Array.isArray(prevMath) ? prevMath.slice() : []),
     math_open: Number.isFinite(Number(data.math_open)) ? Number(data.math_open) : 0,
-    math_ready: Object.prototype.hasOwnProperty.call(data, 'math_questions') || !!(S && S.math_ready)
+    math_ready: Object.prototype.hasOwnProperty.call(data, 'math_questions') || !!(S && S.math_ready),
+    times_grid: Array.isArray(data.times_grid) ? data.times_grid.map(c => ({ a:Number(c && c.a), b:Number(c && c.b), s:(c && c.s) || 'new' })).filter(c => c.a >= 2 && c.a <= 9 && c.b >= 2 && c.b <= 9) : null,
+    times_tables_done: Array.isArray(data.times_tables_done) ? data.times_tables_done.map(Number) : [],
+    times_practice_bonus: !!data.times_practice_bonus
   };
   noteMathReplies(prevMath, S.math_questions);
   if (mode === 'app') render();
@@ -3624,6 +3664,47 @@ function onTimesChip(e){
   }
   saveTimesPick();
   paintTimesChips();
+  paintTimesChart();
+}
+function paintTimesChart(){
+  const wrap = $('timesChart');
+  const box = $('timesGrid');
+  if (!wrap || !box) return;
+  const grid = S && Array.isArray(S.times_grid) ? S.times_grid : null;
+  wrap.hidden = !grid;
+  if (!grid) return;
+  const map = {};
+  grid.forEach(c => { map[c.a + 'x' + c.b] = c.s; });
+  let html = '<span class="th">×</span>';
+  for (let b = 2; b <= 9; b++) html += '<span class="th">' + b + '</span>';
+  let mastered = 0;
+  for (let a = 2; a <= 9; a++){
+    let rowFull = true;
+    let cells = '';
+    for (let b = 2; b <= 9; b++){
+      const st = map[a + 'x' + b] || 'new';
+      if (st === 'mastered') mastered++;
+      else rowFull = false;
+      const cls = st === 'mastered' ? 'c m' : (st === 'learning' ? 'c l' : 'c');
+      cells += '<span class="' + cls + '" aria-label="' + a + ' × ' + b + '">' + (st === 'new' ? '' : (a * b)) + '</span>';
+    }
+    const on = timesPick.indexOf(a) >= 0;
+    html += '<button type="button" class="th' + (on ? ' on' : '') + (rowFull ? ' full' : '') + '" data-trow="' + a + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t('timesRowTap').replace('{0}', a)) + '">' + a + (rowFull ? '✓' : '') + '</button>' + cells;
+  }
+  box.innerHTML = html;
+  const cnt = $('timesChartCount');
+  if (cnt) cnt.textContent = t('timesChartCount').replace('{0}', mastered);
+}
+function onTimesRow(e){
+  const b = e.target.closest('[data-trow]');
+  if (!b) return;
+  const n = Number(b.getAttribute('data-trow'));
+  if (!(n >= 2 && n <= 9)) return;
+  if (timesPick.indexOf(n) >= 0) timesPick = timesPick.filter(x => x !== n);
+  else timesPick = timesPick.concat(n).sort((x, y) => x - y);
+  saveTimesPick();
+  paintTimesChips();
+  paintTimesChart();
 }
 function paintTimesCard(){
   const status = $('timesStatus');
@@ -3634,10 +3715,23 @@ function paintTimesCard(){
   const count = $('timesCount');
   if (!status || !ready) return;
   paintTimesChips();
+  paintTimesChart();
   const practiceBtn = $('timesPracticeBtn');
   if (practiceBtn) practiceBtn.textContent = t('timesPractice');
   const n = Number(S && S.times_practice_today);
-  if (count) count.textContent = t('timesCount').replace('{0}', Number.isFinite(n) ? n : 0);
+  const hasGoal = !!(S && Array.isArray(S.times_grid));
+  if (count){
+    count.textContent = t('timesCount').replace('{0}', Number.isFinite(n) ? n : 0);
+    count.hidden = hasGoal;
+  }
+  const goal = $('timesGoal');
+  if (goal){
+    goal.hidden = !hasGoal;
+    const done = !!(S && S.times_practice_bonus);
+    const k = Math.min(3, Number.isFinite(n) ? n : 0);
+    $('timesGoalText').textContent = done ? t('timesGoalDone') : t('timesGoal').replace('{0}', k);
+    $('timesGoalBar').style.width = (done ? 100 : Math.round(k / 3 * 100)) + '%';
+  }
   const info = S && S.times_today;
   if (badge) badge.textContent = info ? '' : t('timesRealBadge');
   if (lead){
@@ -3797,7 +3891,7 @@ function paintTimesGame(){
     track.appendChild(bar);
     const prog = document.createElement('p');
     prog.className = 'times-prog';
-    prog.textContent = (timesIndex + 1) + '/5';
+    prog.textContent = (timesIndex + 1) + '/5' + (Number(q.limit) > 0 ? ' · ' + t('timesLimit').replace('{0}', Math.round(Number(q.limit) / 1000)) : '');
     stage.appendChild(mid);
     stage.appendChild(track);
     stage.appendChild(prog);
@@ -3882,6 +3976,27 @@ function paintTimesGame(){
         });
       }
     }
+    if (!res.error){
+      (Array.isArray(res.tables_done) ? res.tables_done : []).forEach(n => {
+        const w = document.createElement('p');
+        w.className = 'times-win';
+        w.textContent = t('timesRowDone').replace('{0}', Number(n));
+        stage.appendChild(w);
+      });
+      if (res.practice_bonus){
+        const w = document.createElement('p');
+        w.className = 'times-win';
+        w.textContent = t('timesGoalWin');
+        stage.appendChild(w);
+      }
+      const fresh = Array.isArray(res.new_mastered) ? res.new_mastered : [];
+      if (fresh.length){
+        const w = document.createElement('p');
+        w.className = 'times-prog';
+        w.textContent = t('timesNewCells').replace('{0}', fresh.map(x => String(x).replace('x', ' × ')).join(', '));
+        stage.appendChild(w);
+      }
+    }
     const row = document.createElement('div');
     row.className = 'row';
     const again = document.createElement('button');
@@ -3941,14 +4056,17 @@ function startTimesQuestion(token){
   timesInput = '';
   paintTimesGame();
   const started = performance.now();
+  timesQStart = started;
+  const q = timesQs[timesIndex] || {};
+  const limit = Number(q.limit) > 0 ? Number(q.limit) : 5000;
   clearInterval(timesTimer);
   timesTimer = setInterval(() => {
     if (token !== timesToken || !timesOn || timesPhase !== 'ask'){ clearInterval(timesTimer); return; }
-    const left = Math.max(0, 5000 - (performance.now() - started));
+    const left = Math.max(0, limit - (performance.now() - started));
     const bar = $('timesBar');
     if (bar){
-      bar.style.width = (left / 5000 * 100) + '%';
-      bar.classList.toggle('hot', left <= 2000);
+      bar.style.width = (left / limit * 100) + '%';
+      bar.classList.toggle('hot', left <= Math.min(2000, limit * 0.4));
     }
     if (left <= 0){
       clearInterval(timesTimer);
@@ -3966,6 +4084,8 @@ function finishTimesQuestion(token, raw){
   }
   timesAnswers[timesIndex] = answer;
   const q = timesQs[timesIndex] || { a:0, b:0 };
+  const lim = Number(q.limit) > 0 ? Number(q.limit) : 5000;
+  timesMs[timesIndex] = Math.round(Math.min(lim, Math.max(0, performance.now() - timesQStart)));
   const right = q.a * q.b;
   const ok = answer === right;
   timesReveal = { ok: ok, a: q.a, b: q.b, right: right, answer: answer };
@@ -3986,7 +4106,11 @@ async function submitTimes(token){
   timesPhase = 'loading';
   paintTimesGame();
   const answers = [0,1,2,3,4].map(i => Number.isInteger(timesAnswers[i]) ? timesAnswers[i] : null);
-  const res = await rpc('tidy_times_submit', { p_callsign: callsign, p_today: today(), p_run: timesRun, p_answers: answers });
+  const msList = [0,1,2,3,4].map(i => Number.isFinite(timesMs[i]) ? timesMs[i] : null);
+  const hasLimits = timesQs.some(q => Number(q.limit) > 0);
+  const res = await rpc('tidy_times_submit', hasLimits
+    ? { p_callsign: callsign, p_today: today(), p_run: timesRun, p_answers: answers, p_ms: msList }
+    : { p_callsign: callsign, p_today: today(), p_run: timesRun, p_answers: answers });
   if (token !== timesToken || !timesOn) return;
   if (!(res && res.ok)){
     timesResult = { error: (res && res.error) || 'network' };
@@ -3998,8 +4122,10 @@ async function submitTimes(token){
   timesResult = res;
   timesPhase = 'result';
   paintTimesGame();
-  if (!res.late && res.official && Number(res.stars) === 2 && fxGate('clear')){ playClear(); confettiClear(); }
-  else if (!res.late && !res.official && Number(res.correct) === 5 && fxGate('clear')) playClear();
+  const rowWin = Array.isArray(res.tables_done) && res.tables_done.length > 0;
+  if (rowWin && fxGate('clear')){ playClear(); confettiClear(); }
+  else if (!res.late && res.official && Number(res.stars) === 2 && fxGate('clear')){ playClear(); confettiClear(); }
+  else if (!res.late && !res.official && (Number(res.correct) === 5 || res.practice_bonus) && fxGate('clear')) playClear();
 }
 async function beginTimes(mode){
   if (!callsign) return;
@@ -4013,6 +4139,7 @@ async function beginTimes(mode){
   timesTables = want === 'challenge' ? null : (timesPick.length ? timesPick.slice() : null);
   timesQs = [];
   timesAnswers = [null, null, null, null, null];
+  timesMs = [null, null, null, null, null];
   timesIndex = 0;
   timesInput = '';
   timesResult = null;
@@ -4032,7 +4159,7 @@ async function beginTimes(mode){
   }
   timesRun = res.run_id;
   timesOfficial = !!res.official;
-  timesQs = questions.slice(0, 5).map(q => ({ a: Number(q.a), b: Number(q.b) }));
+  timesQs = questions.slice(0, 5).map(q => ({ a: Number(q.a), b: Number(q.b), limit: Number(q.limit_ms) || 0 }));
   startTimesCountdown(token);
 }
 function showLoading(){ mode = 'loading'; $('loading').hidden = false; $('gate').hidden = true; $('app').hidden = true; }
@@ -4200,6 +4327,7 @@ $('journalBtn').onclick = toggleJournal;
 $('timesPracticeBtn').onclick = () => beginTimes('practice');
 $('timesReady').onclick = () => askReal();
 $('timesChips').addEventListener('click', onTimesChip);
+$('timesGrid').addEventListener('click', onTimesRow);
 loadTimesPick();
 $('timesClose').onclick = () => { if (timesPhase === 'result') endTimes(); else abandonTimes(); };
 $('timesView').addEventListener('click', e => {
