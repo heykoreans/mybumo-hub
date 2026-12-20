@@ -1097,6 +1097,7 @@ function showReason(reason){
   if ((m = s.match(/^구구단 도전 (\d+)\/5$/))) return 'Times tables ' + m[1] + '/5';
   if ((m = s.match(/^구구단 (\d)단 완성$/))) return 'Times table ' + m[1] + ' complete';
   if (s === '구구단 연습 3판') return 'Times practice 3 rounds';
+  if (s === 'DIGIT POP 한 판') return 'DIGIT POP round';
   if ((m = s.match(/^퀘스트: (.+)$/))) return 'Quest: ' + (QUEST_EN[m[1]] || m[1]);
   if ((m = s.match(/^(.+) 취소$/)) && QUEST_EN[m[1]]) return QUEST_EN[m[1]] + ' undone';
   if ((m = s.match(/^교환: (.+)$/))) return 'Traded: ' + (REWARD_EN[m[1]] || m[1]);
