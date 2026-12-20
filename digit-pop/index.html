@@ -185,6 +185,7 @@ button:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
     </div>
   </div>
   <button class="pill" id="helperBtn" style="margin-bottom:10px;align-self:flex-start"></button>
+  <div class="pill" id="tpPill" hidden style="margin:0 0 10px;align-self:flex-start;white-space:normal;border-radius:18px;font-size:13px;line-height:1.3"></div>
   <div id="zones"></div>
   <button class="mixbtn" id="mixBtn">🎲 <span data-k="mix">Mix round</span></button>
   <div class="foot" data-k="foot">Tip: turn Helper off and get 3 stars to earn a crown 👑</div>
@@ -226,7 +227,8 @@ const T = {
     tryAgain:'Not quite. Try again!',cheers:['Pop!','Nice!','Yes!','Great!','You got it!'],solved:'{0} 🎉',
     quitQ:'Stop this round?',quitYes:'Yes, go home',quitNo:'Keep playing',
     r3:'Perfect round!',r2:'Great job!',r1:'Round done!',rSub:'You solved 5 problems.',crown:'👑 Crown! 3 stars with no helper',
-    next:'Next level ▶',again:'Play again',home:'Home',mixTitle:'Mix',unlocked:'New level unlocked!'},
+    next:'Next level ▶',again:'Play again',home:'Home',mixTitle:'Mix',unlocked:'New level unlocked!',
+    tpGot:'🧹 TIDY POP +1 ★ (today {0}/{1})',tpCap:'🧹 Today\'s TIDY POP stars are all earned ✓ ({0}/{1})',tpLow:'🧹 Play level 3 or higher to earn TIDY POP stars',tpFast:'🧹 That was super quick! Take your time next round to earn a star.',tpHome:'🧹 TIDY POP ★ today {0}/{1}',tpRule:'A round at level 3 or higher = TIDY POP +1 ★ (up to 5 a day)'},
   ko:{games:'게임',tagline:'큰 수도 한 자리씩 하면 쉬워요!',mix:'섞어서 풀기',
     foot:'팁: 도우미를 끄고 별 3개를 받으면 왕관 👑',
     helperOn:'🛟 도우미: 켜짐',helperOff:'🛟 도우미: 꺼짐',
@@ -241,7 +243,8 @@ const T = {
     tryAgain:'아쉬워요. 다시 해 봐요!',cheers:['뽁!','좋아!','맞았어!','멋져!','바로 그거야!'],solved:'{0} 🎉',
     quitQ:'이번 판을 그만할까요?',quitYes:'네, 홈으로',quitNo:'계속 하기',
     r3:'완벽해요!',r2:'잘했어요!',r1:'한 판 끝!',rSub:'5문제를 풀었어요.',crown:'👑 왕관! 도우미 없이 별 3개',
-    next:'다음 단계 ▶',again:'다시 하기',home:'홈',mixTitle:'섞어서',unlocked:'새 단계가 열렸어요!'}
+    next:'다음 단계 ▶',again:'다시 하기',home:'홈',mixTitle:'섞어서',unlocked:'새 단계가 열렸어요!',
+    tpGot:'🧹 TIDY POP +1 ★ (오늘 {0}/{1})',tpCap:'🧹 오늘 TIDY POP 별은 다 받았어요 ✓ ({0}/{1})',tpLow:'🧹 3단계 이상을 하면 TIDY POP 별을 받아요',tpFast:'🧹 너무 빨리 끝났어요! 다음 판은 천천히 풀면 별을 받아요.',tpHome:'🧹 TIDY POP ★ 오늘 {0}/{1}',tpRule:'3단계 이상 한 판 = TIDY POP +1 ★ (하루 5개까지)'}
 };
 /* ---------- state ---------- */
 const KEY='digitpop_v1';
@@ -262,6 +265,24 @@ const fmt=(s,...a)=>s.replace(/\{(\d)(?:\|(.)(.)\|?)?\}/g,(m,i,j1,j2)=>{
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const digits=n=>String(n).split('').reverse().map(Number);
 const comma=n=>n.toLocaleString('en-US');
+
+/* ---------- TIDY POP stars ---------- */
+const TP_URL='https://tlpzztuxttsobhqprosk.supabase.co';
+const TP_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRscHp6dHV4dHRzb2JocXByb3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2Mzg2NDQsImV4cCI6MjA5MzIxNDY0NH0.gMP2SO2NCnbWbknHMObs11Z8vWH3Wa6_3bAGobV9_GU';
+function tpCallsign(){try{return localStorage.getItem('tidypop_callsign')||'';}catch(e){return '';}}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function tpCache(){try{const c=JSON.parse(localStorage.getItem('digitpop_tp')||'null');return c&&c.day===todayKey()?c:null;}catch(e){return null;}}
+async function tpAward(level){
+  const cs=tpCallsign();if(!cs)return null;
+  try{
+    const r=await fetch(TP_URL+'/rest/v1/rpc/tidy_digit_round',{method:'POST',headers:{'Content-Type':'application/json',apikey:TP_KEY,Authorization:'Bearer '+TP_KEY},body:JSON.stringify({p_callsign:cs,p_today:todayKey(),p_level:level})});
+    if(!r.ok)return null;
+    const j=await r.json();if(!j||!j.ok)return null;
+    try{localStorage.setItem('digitpop_tp',JSON.stringify({day:todayKey(),today:j.today,cap:j.cap}));}catch(e){}
+    return j;
+  }catch(e){return null;}
+}
+function maxUnlocked(){let m=1;OPS.forEach(op=>{for(let l=1;l<=5;l++)if(unlocked(op,l))m=Math.max(m,l);});return m;}
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -344,6 +365,9 @@ function paintHome(){
   $('helperBtn').textContent=save.helper?t('helperOn'):t('helperOff');
   $('helperBtn').classList.toggle('on',save.helper);
   $('starTotal').textContent='★ '+totalStars()+'/45';
+  const tp=$('tpPill');
+  if(tpCallsign()){const c=tpCache();tp.hidden=false;tp.textContent=(c?fmt(t('tpHome'),c.today,c.cap)+' · ':'🧹 ')+t('tpRule');}
+  else tp.hidden=true;
   $('zones').innerHTML=OPS.map(op=>{
     let nextMarked=false;
     const lv=[1,2,3,4,5].map(l=>{
@@ -508,11 +532,18 @@ function finish(){
     (crown?'<div class="crown">'+t('crown')+'</div>':'')+
     '<ul class="sums">'+R.list.map(p=>'<li>'+comma(p.a)+' '+SIGN[p.op]+' '+comma(p.b)+' = '+comma(p.ans)+'</li>').join('')+'</ul>'+
     '<p>'+(newUnlock?t('unlocked'):t('rSub'))+'</p>'+
+    '<div class="crown" id="tpLine" hidden style="background:#e8f7f1;color:#0b7a59"></div>'+
     (canNext?'<button class="btn" id="oNext">'+t('next')+'</button>':'')+
     '<button class="btn'+(canNext?' alt':'')+'" id="oAgain">'+t('again')+'</button>'+
     '<button class="btn alt" id="oHome">'+t('home')+'</button>';
   $('over').hidden=false;
   const op=R.op,lv=R.lv;
+  tpAward(op==='mix'?maxUnlocked():lv).then(j=>{
+    const el=$('tpLine');if(!j||!el)return;
+    el.hidden=false;
+    el.textContent=j.awarded?fmt(t('tpGot'),j.today,j.cap):j.why==='cap'?fmt(t('tpCap'),j.today,j.cap):j.why==='low_level'?t('tpLow'):t('tpFast');
+    if(j.awarded)sfx.pop(4);
+  });
   if($('oNext'))$('oNext').onclick=()=>{$('over').hidden=true;startRound(op,lv+1);};
   $('oAgain').onclick=()=>{$('over').hidden=true;startRound(op,lv);};
   $('oHome').onclick=goHome;
