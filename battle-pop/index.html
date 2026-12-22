@@ -141,26 +141,26 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .tally .pip.on{background:currentColor;opacity:1}
 .tally .b{color:#8db6ff}.tally .r{color:#ff97a2}
 .tally b{font-weight:400;font-size:16px;white-space:nowrap}
-#panel{height:176px;padding:0 10px 8px;display:flex;flex-direction:column;gap:7px}
+#panel{height:212px;padding:0 8px 8px;display:flex;flex-direction:column;gap:7px}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:4px 12px;border-radius:12px;color:#fff;font-family:"Lilita One",Jua,sans-serif;font-size:16px;line-height:1.15}
 .turn small{font:800 12px Nunito,Jua,sans-serif;opacity:.9;white-space:nowrap}
 .turn{position:relative;overflow:hidden}
 .turn .tm{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--sun);transform-origin:left}
 .t0{background:var(--blue)}.t1{background:var(--red)}
-.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0}
-.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:3px 2px 5px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);line-height:1.1;animation:bump .28s both}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:0}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:3px 3px 6px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);line-height:1.1;animation:bump .28s both}
 .card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
 .cards.t0 .card{box-shadow:0 5px 0 var(--blue-d)}.cards.t1 .card{box-shadow:0 5px 0 var(--red-d)}
 .card:active:not(:disabled){transform:translateY(4px);box-shadow:none}
-.card .pic{position:relative;display:block;width:52px;height:52px}
+.card .pic{position:relative;display:block;width:46px;height:46px}
 .card .pic img{width:100%;height:100%}
 .card .qty{position:absolute;right:-16px;bottom:-1px;min-width:26px;padding:1px 5px;border-radius:9px;border:2px solid var(--ink);background:var(--sun);font:400 14px "Lilita One",Jua,sans-serif;font-style:normal;line-height:1.15}
-.card b{max-width:100%;font-family:"Lilita One",Jua,sans-serif;font-weight:400;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vs{display:flex;align-items:center;gap:1px;max-width:100%;height:19px;padding:0 4px 0 6px;border-radius:10px;font-size:10px;overflow:hidden}
-.vs em{font-style:normal;margin-right:2px;white-space:nowrap}
-.vs img{width:17px;height:17px;border-radius:50%;flex:none}
+.card b{max-width:100%;font-family:"Lilita One",Jua,sans-serif;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs{display:flex;align-items:center;gap:2px;width:100%;height:32px;padding:0 3px 0 6px;border-radius:11px;font-size:12.5px;font-weight:800;overflow:hidden}
+.vs em{flex:none;font-style:normal;margin-right:auto;padding-right:2px;white-space:nowrap}
+.vs img{flex:0 1 27px;min-width:0;width:27px;height:27px;object-fit:contain;border-radius:50%}
 .vs img.here{box-shadow:0 0 0 2px var(--ink);background:var(--sun)}
-.vs.up{background:#d9f5e3;color:#0d6b3a}.vs.dn{background:#ffe1e4;color:#a3182c}
+.vs.up{background:#c8f0d6;color:#0a5c31}.vs.dn{background:#ffd3d8;color:#96142a}
 .card:disabled{cursor:default}
 .card.back{font:400 54px "Lilita One",Jua,sans-serif;color:var(--cream);animation:none}
 .cards.t0 .card.back{background:var(--blue)}.cards.t1 .card.back{background:var(--red)}
@@ -284,7 +284,7 @@ const ICON={
 /* ── Words ── */
 const TXT={
 en:{start:'Start',online:'Online match',cpu:'vs computer',sound:'Sound',skip:'Skip',next:'Next',go:'To battle!',home:'Home',again:'Play again',
-  guide:'Guide',guideLong:'Fighter guide',guideTitle:'Who beats who',close:'Close',beats:'Beats',loses:'Loses to',
+  guide:'Guide',guideLong:'Fighter guide',guideTitle:'Who beats who',close:'Close',beats:'Beats',loses:'Loses to',cBeats:'Beats',cLoses:'Loses',
   guideIntro:'Every fighter is strong against two others and weak against two others. A strong hit does one and a half times the damage. On a pick card, a yellow ring means that fighter is already on the other team. After you pick a card, tap your side of the field to choose where they start.',
   perPick:'{n} per pick',wizName:'Whiskers the Wizard',langOther:'한국어',
   turnYou:'Your turn. Pick your fighters',turnPlace:'Now tap your side of the field',placeHint:'Tap to place them here',turnCpu:'Your rival is picking',
@@ -318,7 +318,7 @@ en:{start:'Start',online:'Online match',cpu:'vs computer',sound:'Sound',skip:'Sk
     dragon:'Two punches from the Stone Guardian knock it out, every time.',
     guardian:'It can only punch one enemy at a time, so it is weak when many attack at once.'}},
 ko:{start:'시작',online:'온라인 대전',cpu:'컴퓨터와 대결',sound:'소리',skip:'건너뛰기',next:'다음',go:'전투 시작!',home:'처음',again:'다시 하기',
-  guide:'도감',guideLong:'전사 도감',guideTitle:'누가 누구에게 강할까',close:'닫기',beats:'강함',loses:'약함',
+  guide:'도감',guideLong:'전사 도감',guideTitle:'누가 누구에게 강할까',close:'닫기',beats:'강함',loses:'약함',cBeats:'강함',cLoses:'약함',
   guideIntro:'모든 전사는 둘에게 강하고 둘에게 약해요. 강한 상대를 때리면 피해가 1.5배예요. 고르는 카드에서 노란 테두리는 그 전사가 이미 상대 팀에 있다는 뜻이에요. 카드를 고른 다음 내 진영을 누르면 그 자리에서 시작해요.',
   perPick:'한 번에 {n}',wizName:'마법사 위스커',langOther:'English',
   turnYou:'내 차례예요. 전사를 골라요',turnPlace:'이제 내 진영을 눌러 자리를 정해요',placeHint:'여기를 눌러 놓아요',turnCpu:'상대가 고르는 중이에요',
@@ -820,8 +820,8 @@ function drawPanel(){
     const b=document.createElement('button');b.className='card'+(mine&&G.sel===i?' sel':'');b.disabled=!mine;
     b.setAttribute('aria-label',`${o.n} ${uName(o.type,o.n)}`);
     b.innerHTML=`<span class="pic"><img src="${iconFile(o.type,team)}" alt=""><i class="qty">×${o.n}</i></span><b>${uName(o.type,o.n)}</b>
-      <span class="vs up"><em>${t('beats')}</em>${STRONG[o.type].map(mini).join('')}</span>
-      <span class="vs dn"><em>${t('loses')}</em>${WEAK[o.type].map(mini).join('')}</span>`;
+      <span class="vs up"><em>${t('cBeats')}</em>${STRONG[o.type].map(mini).join('')}</span>
+      <span class="vs dn"><em>${t('cLoses')}</em>${WEAK[o.type].map(mini).join('')}</span>`;
     b.addEventListener('click',()=>choose(i));row.append(b);
   });
 }
