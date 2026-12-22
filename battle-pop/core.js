@@ -19,12 +19,20 @@ const STRONG={
   healer:['bee','archer'],mage:['chicken','knight'],archer:['bomb','dragon']
 };
 const WEAK={};for(const k in STRONG)for(const v of STRONG[k])(WEAK[v]=WEAK[v]||[]).push(k);
-let BONUS=1.5;const SPLASH=.5;
+const BONUS=1.5,SPLASH=.5,STEP=1/60;
 // The Bunny Healer's potion shield: these attackers only do part of their damage to it.
 const RESIST={healer:{knight:.55,bee:.35}};
 // After RAGE_AT seconds every hit counts double and healing stops, so no battle drags on.
 const RAGE_AT=35;let RAGE=1;
-const rnd=(a,b)=>a+Math.random()*(b-a);
+// The battle uses its own seeded random numbers and only + - * / and sqrt, so two devices
+// that start from the same seed and the same picks play out exactly the same battle.
+let RNG=Math.random;
+function seedRng(seed){
+  let a=seed>>>0;
+  RNG=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+}
+const rnd=(a,b)=>a+RNG()*(b-a);
+const dist=(x,y)=>Math.sqrt(x*x+y*y);
 const NOFX={pop(){},boom(){},burst(){},bolt(){},heal(){},rage(){}};
 let UID=1;
 function newState(){return{units:[],shots:[],time:0,clock:0,phase:'draft',winner:null}}
@@ -51,7 +59,7 @@ function hitFor(from,e,base){
 }
 function hurt(e,d){e.hp-=d*RAGE;e.flash=.12}
 function splashHit(us,x,y,rad,from,base,team,skip){
-  for(const e of us)if(e!==skip&&e.team!==team&&e.hp>0&&Math.hypot(e.x-x,e.y-y)<=rad+UNITS[e.type].r)hurt(e,hitFor(from,e,base));
+  for(const e of us)if(e!==skip&&e.team!==team&&e.hp>0&&dist(e.x-x,e.y-y)<=rad+UNITS[e.type].r)hurt(e,hitFor(from,e,base));
 }
 function nearest(us,a){
   let best=null,bd=1e9,far=null,fd=1e9;
@@ -78,12 +86,12 @@ function step(S,dt,fx){
       if(u.regen&&!S.rage){
         a.hp=Math.min(a.maxhp,a.hp+u.regen*dt);a.pulse-=dt;
         if(a.pulse<=0){a.pulse=1;let any=false;
-          for(const f of us)if(f!==a&&f.team===a.team&&f.hp>0&&f.hp<f.maxhp&&Math.hypot(f.x-a.x,f.y-a.y)<80){f.hp=Math.min(f.maxhp,f.hp+u.aura);any=true}
+          for(const f of us)if(f!==a&&f.team===a.team&&f.hp>0&&f.hp<f.maxhp&&dist(f.x-a.x,f.y-a.y)<80){f.hp=Math.min(f.maxhp,f.hp+u.aura);any=true}
           if(any)fx.heal(a.x,a.y,80)}
       }
       if(!a.tg||a.tg.hp<=0||a.seek<=0){a.tg=nearest(us,a);a.seek=rnd(.25,.45)}
       const g=a.tg;if(!g)continue;
-      const dx=g.x-a.x,dy=g.y-a.y,d=Math.hypot(dx,dy)||.01;
+      const dx=g.x-a.x,dy=g.y-a.y,d=dist(dx,dy)||.01;
       a.ax=dx/d;a.ay=dy/d;
       if(d>u.range+u.r+UNITS[g.type].r+2){a.x+=a.ax*u.spd*dt;a.y+=a.ay*u.spd*dt}
       else if(u.blast){
@@ -108,7 +116,7 @@ function step(S,dt,fx){
     for(const s of S.shots){
       const u=UNITS[s.type];
       if(s.tg.hp>0){s.tx=s.tg.x;s.ty=s.tg.y}
-      const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),mv=u.shot*dt;
+      const dx=s.tx-s.x,dy=s.ty-s.y,d=dist(dx,dy),mv=u.shot*dt;
       if(d<=mv+2){
         s.done=true;
         if(s.tg.hp>0)hurt(s.tg,hitFor(s.type,s.tg,u.dmg));
@@ -124,8 +132,8 @@ function step(S,dt,fx){
       const b=us[j],ub=UNITS[b.type];if(!ua.fly!==!ub.fly)continue;
       const rb=ub.r,dx=b.x-a.x,dy=b.y-a.y,min=ra+rb;
       if(Math.abs(dx)>=min||Math.abs(dy)>=min)continue;
-      const d=Math.hypot(dx,dy);if(d>=min)continue;
-      const nx=d>.01?dx/d:Math.cos(a.id+b.id),ny=d>.01?dy/d:Math.sin(a.id+b.id),push=(min-d)*.5,wa=rb/min,wb=ra/min;
+      const d=dist(dx,dy);if(d>=min)continue;
+      const nx=d>.01?dx/d:((a.id+b.id)%2?.6:-.6),ny=d>.01?dy/d:.8,push=(min-d)*.5,wa=rb/min,wb=ra/min;
       a.x-=nx*push*wa;a.y-=ny*push*wa;b.x+=nx*push*wb;b.y+=ny*push*wb;
     }
   }
@@ -143,9 +151,18 @@ function step(S,dt,fx){
     else if(S.clock>70){S.phase='over';S.winner=h0>h1?0:h1>h0?1:-1}
   }
 }
+// Build the field from scratch for a seed and a list of picks ({team,type,n} in pick order).
+function buildMatch(seed,picks,animateLast){
+  seedRng(seed);UID=1;RAGE=1;
+  const S=newState();let lastFrom=0;
+  for(const p of picks){lastFrom=S.units.length;spawnGroup(S,p.team,p.type,p.n)}
+  for(let i=0;i<90;i++)step(S,STEP);
+  S.units.forEach((a,i)=>{a.born=animateLast&&i>=lastFrom?S.time+(i-lastFrom)*.02:-9});
+  return S;
+}
 function teamStats(S){
   const o=[{n:0,hp:0},{n:0,hp:0}];
   for(const a of S.units){o[a.team].n++;o[a.team].hp+=a.hp}
   return o;
 }
-if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,newState,makeOptions,spawnGroup,step,teamStats,setBonus:b=>BONUS=b};
+if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,STEP,newState,makeOptions,spawnGroup,step,teamStats,buildMatch,seedRng};
