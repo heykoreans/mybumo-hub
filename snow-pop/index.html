@@ -664,12 +664,12 @@ const DET={st:'off',lm:null,ppl:[],at:0,gap:.07,seen:-9,src(){if(TEST){if(!DET.i
   async load(){
     if(DET.st==='load'||DET.st==='on')return;DET.st='load';
     try{const v=await import(MPV+'/vision_bundle.mjs'),f=await v.FilesetResolver.forVisionTasks(MPV+'/wasm'),mk=d=>v.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:4,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-      try{DET.lm=await mk('GPU')}catch(e){DET.lm=await mk('CPU')}DET.st='on'}catch(e){DET.st='bad'}
+      try{DET.lm=await mk('GPU');DET.dg='GPU'}catch(e){DET.why='gpu '+(e&&e.message||e);DET.lm=await mk('CPU');DET.dg='CPU'}DET.st='on'}catch(e){DET.st='bad';DET.why=(DET.why||'')+' | load '+(e&&e.message||e)}
     if(SCR==='room')hRoom();
   },
   run(){
     const T=now();if(DET.st!=='on'||T-DET.at<DET.gap)return;const q=DET.src();if(!q)return;DET.at=T;let r;
-    try{r=DET.lm.detectForVideo(q[0],performance.now())}catch(e){DET.err=(DET.err||0)+1;if(DET.err>20)DET.st='bad';return}
+    try{r=DET.lm.detectForVideo(q[0],performance.now())}catch(e){DET.err=(DET.err||0)+1;DET.why='run '+(e&&e.message||e);if(DET.err>20)DET.st='bad';return}
     DET.gap=clamp((now()-T)*1.7,.06,.25);DET.set(r.landmarks||[],q);
   },
   set(list,q){
@@ -718,7 +718,7 @@ function hRoom(){
   const rb=$('#h-ready');rb.disabled=!O.length||DET.st!=='on'||need.length>0;rb.className='btn '+(NET.me.rd?'on':'pri');rb.querySelector('span').textContent=t(NET.me.rd?'unready':'ready');eyeT='';hEye();
 }
 let eyeT='';
-function hEye(){const O=hOthers(),need=O.length>1&&O.some(o=>!REG[o.id]),k=DET.st==='bad'?'eyeX':DET.st!=='on'?'eye0':need?'regt':!O.length?'alone':now()-DET.seen<.6?'eye2':'eye1';if(k!==eyeT){eyeT=k;$('#eye').textContent=t(k)}}
+function hEye(){const O=hOthers(),need=O.length>1&&O.some(o=>!REG[o.id]),k=DET.st==='bad'?'eyeX':DET.st!=='on'?'eye0':need?'regt':!O.length?'alone':now()-DET.seen<.6?'eye2':'eye1';if(k!==eyeT){eyeT=k;$('#eye').textContent=t(k)+(TEST?' ['+DET.st+' '+(DET.dg||'')+' '+Math.round(DET.gap*1000)+'ms '+String(DET.why||'').slice(0,300)+']':'')}}
 function hReg(o){let b=null,bd=1e9;for(const p of DET.ppl){const d=Math.abs(p.sh.x-W/2);if(p.sig&&d<bd){bd=d;b=p}}if(!b||now()-DET.seen>.5||bd>W*.32){toast(t('regx'));return}REG[o.id]=b.sig;sfx.big();buzz(20);hRoom();if(NET.me.rd)mine({rd:false})}
 function hTry(){const O=hOthers();if(SCR!=='room'||!O.length||!NET.me.rd||O.some(o=>!o.rd||o.st!=='room'||o.id<ME.id))return;const mid=rid(6);let n=0;const say=()=>{if(n++<5&&HG&&HG.mid===mid){NET.send({k:'go',m:mid});setTimeout(say,350)}};hStart(mid);say()}
 function hStart(mid){
