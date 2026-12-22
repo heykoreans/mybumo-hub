@@ -41,14 +41,24 @@ function makeOptions(){
   for(let i=keys.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
   return keys.slice(0,3).map(type=>{const[a,b]=UNITS[type].n;return{type,n:a+Math.floor(Math.random()*(b-a+1))}});
 }
-function spawnGroup(S,team,type,n){
-  const u=UNITS[type],sp=u.r*2.3,cols=Math.ceil(Math.sqrt(n*2));
-  const band=u.band===0?rnd(34,80):u.band===1?rnd(95,140):rnd(150,205);
-  const half=(cols-1)/2*sp,cx=rnd(Math.min(half+u.r+12,FIELD.w/2),Math.max(FIELD.w-half-u.r-12,FIELD.w/2));
+// pos: where the captain dropped the group ({x,y} on the field). Without it the group gets a spot by its role.
+function spawnGroup(S,team,type,n,pos){
+  const u=UNITS[type],sp=u.r*2.3,cols=Math.ceil(Math.sqrt(n*2)),rows=Math.ceil(n/cols),mid=FIELD.h/2;
+  const half=(cols-1)/2*sp,lo=Math.min(half+u.r+12,FIELD.w/2),hi=Math.max(FIELD.w-half-u.r-12,FIELD.w/2);
+  let cx,d0;
+  if(pos){
+    cx=Math.max(lo,Math.min(hi,pos.x));
+    d0=Math.abs(pos.y-mid)-(rows-1)/2*sp;                       // distance of the front row from the middle line
+    d0=Math.max(u.r+10,Math.min(mid-u.r-8-(rows-1)*sp,d0));
+    if(d0<u.r+10)d0=u.r+10;
+  }else{
+    d0=u.band===0?rnd(34,80):u.band===1?rnd(95,140):rnd(150,205);
+    cx=rnd(lo,hi);
+  }
   for(let i=0;i<n;i++){
-    const col=i%cols,row=Math.floor(i/cols),d=band+row*sp;
+    const col=i%cols,row=Math.floor(i/cols),d=d0+row*sp;
     S.units.push({id:UID++,team,type,hp:u.hp,maxhp:u.hp,
-      x:cx+(col-(cols-1)/2)*sp+rnd(-1.5,1.5),y:team===0?FIELD.h/2+d:FIELD.h/2-d,
+      x:cx+(col-(cols-1)/2)*sp+rnd(-1.5,1.5),y:team===0?mid+d:mid-d,
       cd:rnd(0,u.cd),seek:0,pulse:rnd(0,1),tg:null,ax:0,ay:team===0?-1:1,lunge:0,flash:0,born:S.time+i*.02});
   }
 }
@@ -155,7 +165,7 @@ function step(S,dt,fx){
 function buildMatch(seed,picks,animateLast){
   seedRng(seed);UID=1;RAGE=1;
   const S=newState();let lastFrom=0;
-  for(const p of picks){lastFrom=S.units.length;spawnGroup(S,p.team,p.type,p.n)}
+  for(const p of picks){lastFrom=S.units.length;spawnGroup(S,p.team,p.type,p.n,typeof p.x==='number'&&typeof p.y==='number'?p:null)}
   for(let i=0;i<90;i++)step(S,STEP);
   S.units.forEach((a,i)=>{a.born=animateLast&&i>=lastFrom?S.time+(i-lastFrom)*.02:-9});
   return S;
