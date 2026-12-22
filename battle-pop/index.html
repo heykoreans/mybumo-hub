@@ -404,46 +404,15 @@ const sfx={
   lose(){[392,330,262].forEach((f,i)=>tone(f,.28,'triangle',.11,null,i*.18))}
 };
 
-/* ── Background music: two short loops played by the browser itself (no sound files).
-   'calm' for the cover, lobby and picking; 'battle' once the horn blows. Notes are MIDI numbers, 0 is a rest. ── */
-const SONG={
-  calm:{step:.29,drums:false,
-    lead:[76,0,79,0,76,0,72,0, 74,0,79,0,74,0,71,0, 72,0,76,0,72,0,69,0, 72,0,77,0,81,0,79,0],
-    bass:[48,0,55,0,52,0,55,0, 43,0,50,0,47,0,50,0, 45,0,52,0,48,0,52,0, 41,0,48,0,45,0,48,0]},
-  battle:{step:.2,drums:true,
-    lead:[69,72,76,81,76,72,69,76, 65,69,72,77,72,69,65,72, 72,76,79,84,79,76,72,79, 67,71,74,79,74,71,74,79],
-    bass:[45,45,57,45,45,45,57,45, 41,41,53,41,41,41,53,41, 48,48,60,48,48,48,60,48, 43,43,55,43,43,43,55,43]}
-};
-const MUS={mode:'',i:0,next:0,timer:0,gain:null,hat:null};
-function mNote(a,m,at,dur,type,vol){
-  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);
-  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.015);g.gain.exponentialRampToValueAtTime(.0008,at+dur);
-  o.connect(g).connect(MUS.gain);o.start(at);o.stop(at+dur+.03);
-}
-function mDrum(a,i,at){
-  if(i%4===0){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(45,at+.12);
-    g.gain.setValueAtTime(.16,at);g.gain.exponentialRampToValueAtTime(.0008,at+.14);o.connect(g).connect(MUS.gain);o.start(at);o.stop(at+.16)}
-  if(i%2===1){
-    if(!MUS.hat){const n=Math.floor(a.sampleRate*.04);MUS.hat=a.createBuffer(1,n,a.sampleRate);const d=MUS.hat.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*(1-k/n)}
-    const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=MUS.hat;f.type='highpass';f.frequency.value=6000;g.gain.value=.05;
-    src.connect(f).connect(g).connect(MUS.gain);src.start(at)}
-}
-function mTick(){
-  const a=ac();if(!a||!MUS.mode||document.hidden)return;
-  if(!MUS.gain){MUS.gain=a.createGain();MUS.gain.connect(a.destination)}
-  const s=SONG[MUS.mode];
-  if(MUS.next<a.currentTime)MUS.next=a.currentTime+.06;
-  while(MUS.next<a.currentTime+.3){
-    const i=MUS.i%s.lead.length,at=MUS.next;
-    if(s.lead[i])mNote(a,s.lead[i],at,s.step*1.6,'square',.02);
-    if(s.bass[i])mNote(a,s.bass[i],at,s.step*1.8,'triangle',.065);
-    if(s.drums)mDrum(a,i,at);
-    MUS.i++;MUS.next+=s.step;
-  }
-}
+/* ── Background music: one song (bgm.mp3) loops under the whole game, a little louder during the battle.
+   It starts on the first tap, follows the Sound button, and pauses while the page is hidden. ── */
+const MUS={mode:'',el:null};
 function music(mode){
-  if(MUS.mode!==mode){MUS.mode=mode;MUS.i=0;MUS.next=0}
-  clearInterval(MUS.timer);MUS.timer=setInterval(mTick,90);mTick();
+  MUS.mode=mode;
+  if(!MUS.el){MUS.el=new Audio('bgm.mp3');MUS.el.loop=true;MUS.el.preload='auto'}
+  MUS.el.volume=mode==='battle'?.5:.36;
+  if(G.muted||document.hidden)MUS.el.pause();
+  else if(MUS.el.paused){const pr=MUS.el.play();if(pr&&pr.catch)pr.catch(()=>{})}
 }
 
 /* ── Pictures: each fighter gets a team-colored outline; the red team faces the other way ── */
@@ -978,7 +947,7 @@ $('startBtn').addEventListener('click',()=>{sfx.pick();startStory()});
 $('modeOnline').addEventListener('click',()=>{G.mode='online';sfx.tap();applyText();save()});
 $('modeCpu').addEventListener('click',()=>{G.mode='cpu';G.invite=null;sfx.tap();applyText();save()});
 $('langBtn').addEventListener('click',()=>{G.lang=G.lang==='en'?'ko':'en';sfx.tap();applyText();save()});
-document.querySelectorAll('.soundBtn').forEach(b=>b.addEventListener('click',()=>{G.muted=!G.muted;applyText();save();sfx.tap();if(!G.muted)music(MUS.mode||'calm')}));
+document.querySelectorAll('.soundBtn').forEach(b=>b.addEventListener('click',()=>{G.muted=!G.muted;applyText();save();sfx.tap();music(MUS.mode||'calm')}));
 document.querySelectorAll('.guideBtn').forEach(b=>b.addEventListener('click',openGuide));
 $('guideClose').addEventListener('click',()=>{sfx.tap();closeGuide()});
 $('skipBtn').addEventListener('click',()=>{sfx.tap();afterStory()});
@@ -990,7 +959,7 @@ $('resHome').addEventListener('click',()=>{sfx.tap();goHome()});
 $('againBtn').addEventListener('click',playAgain);
 $('giveBtn').addEventListener('click',giveUp);
 addEventListener('pointerdown',()=>{if(!MUS.mode)music('calm')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)MUS.next=0});
+document.addEventListener('visibilitychange',()=>{if(MUS.mode)music(MUS.mode)});
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(G.screen==='game'&&S.phase==='draft'&&['1','2','3'].includes(e.key))choose(+e.key-1);
