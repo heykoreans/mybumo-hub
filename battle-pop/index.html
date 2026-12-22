@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Battle Pop</title>
+<meta name="description" content="Pick your fighters three times, then watch your team battle on its own. Blue team against red team.">
+<meta property="og:title" content="Battle Pop">
+<meta property="og:description" content="Pick your fighters three times, then watch your team battle on its own.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Battle Pop: star-badge fighters, mint field, blue vs red. Display type Lilita One (Jua for Korean), body Nunito. */
+:root{--ink:#1b1740;--night:#2a2466;--mint:#86dba6;--blue:#2f7bff;--blue-d:#1746b8;--red:#ff4b5c;--red-d:#b81d36;--sun:#ffd23f;--cream:#fff7e3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);overscroll-behavior:none}
+#app{word-break:keep-all}
+body{font-family:Nunito,Jua,system-ui,sans-serif;font-weight:700;color:var(--ink);background-image:radial-gradient(rgba(255,255,255,.06) 2px,transparent 2.5px);background-size:26px 26px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{position:relative;width:min(100vw,480px);height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:var(--night)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.disp{font-family:"Lilita One",Jua,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+img{-webkit-user-drag:none;user-drag:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.55em 1.1em;border-radius:16px;border:3px solid var(--ink);background:var(--cream);box-shadow:0 5px 0 var(--ink);font-family:"Lilita One",Jua,sans-serif;font-size:18px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--sun)}
+.btn svg,.chip svg{width:1.15em;height:1.15em;fill:currentColor;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;background:rgba(27,23,64,.75);color:var(--cream);font-size:14px;white-space:nowrap}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@keyframes bump{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ───────── Cover ───────── -->
+<style>
+#cover{align-items:center;justify-content:space-between;padding:7vh 20px 22px}
+#coverCanvas{position:absolute;inset:0;width:100%;height:100%}
+#cover::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(27,23,64,.72) 0%,rgba(27,23,64,.18) 46%,rgba(27,23,64,.8) 100%)}
+#cover>*:not(canvas){position:relative;z-index:2}
+.logo{margin:0;text-align:center;line-height:.86;transform:rotate(-4deg);font-size:clamp(68px,23vw,108px);color:var(--cream);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+.logo span{display:block}
+.logo img{width:.92em;height:.92em;margin:0 -.07em;vertical-align:-.13em;filter:drop-shadow(0 6px 0 var(--ink))}
+.cover-mid{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.modes{display:flex;gap:8px;padding:5px;border-radius:18px;background:rgba(27,23,64,.75)}
+.modes button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:13px;color:var(--cream);font-size:15px}
+.modes button svg{width:20px;height:20px;fill:currentColor}
+.modes button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#startBtn{font-size:30px;min-height:68px;padding:0 44px;border-radius:22px;box-shadow:0 7px 0 var(--ink)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+</style>
+<section id="cover" class="screen on">
+  <canvas id="coverCanvas" aria-hidden="true"></canvas>
+  <h1 class="logo disp" aria-label="Battle Pop"><span>BATTLE</span><span>P<img src="img/star.webp" alt="">P</span></h1>
+  <div class="cover-mid">
+    <div class="modes" role="group" aria-label="Game mode">
+      <button id="modePvp" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M1.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5zM15.5 20c0-2.300-.7-4.200-1.900-5.600A6 6 0 0 1 17 13.500c3 0 5.500 2.200 5.500 6.500z"/></svg><span data-t="pvp"></span></button>
+      <button id="modeCpu" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg><span data-t="cpu"></span></button>
+    </div>
+    <button id="startBtn" class="btn go"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg><span data-t="start"></span></button>
+  </div>
+  <div class="chips">
+    <button class="chip guideBtn"><svg viewBox="0 0 24 24"><path d="M4 4.500A2.500 2.500 0 0 1 6.500 2H20v16H6.500a.5.5 0 0 0 0 1H20v2H6.500A2.500 2.500 0 0 1 4 18.500zM8 6v2h8V6z"/></svg><span data-t="guideLong"></span></button>
+    <button class="chip" id="langBtn"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.900 6h-2.700a15 15 0 0 0-1.300-3.400A8 8 0 0 1 18.900 8zM12 4.100c.8 1 1.500 2.400 2 3.900h-4c.5-1.500 1.200-2.900 2-3.900zM4.300 14a8 8 0 0 1 0-4h3.200a17 17 0 0 0 0 4zm.8 2h2.700c.3 1.200.8 2.400 1.300 3.400A8 8 0 0 1 5.100 16zm2.700-8H5.100a8 8 0 0 1 4-3.400C8.600 5.600 8.100 6.800 7.800 8zM12 19.900c-.8-1-1.500-2.400-2-3.900h4c-.5 1.500-1.200 2.900-2 3.900zm2.500-5.900h-5a15 15 0 0 1 0-4h5a15 15 0 0 1 0 4zm.4 5.400c.5-1 1-2.200 1.300-3.400h2.700a8 8 0 0 1-4 3.400zm1.600-5.400a17 17 0 0 0 0-4h3.200a8 8 0 0 1 0 4z"/></svg><span id="langLabel"></span></button>
+    <button class="chip soundBtn"><svg viewBox="0 0 24 24" class="sndIcon"></svg><span data-t="sound"></span></button>
+  </div>
+</section>
+
+<!-- ───────── Story ───────── -->
+<style>
+#story{background:linear-gradient(180deg,#3a2f8f 0%,var(--night) 55%,#16123a 100%);align-items:center;padding:16px 18px 22px}
+.wiz{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px;background:radial-gradient(closest-side at 50% 62%,rgba(255,210,63,.22),transparent)}
+.wiz img{max-width:72%;max-height:100%;object-fit:contain;animation:bob 2.6s ease-in-out infinite}
+.bubble{position:relative;width:100%;min-height:150px;padding:18px 20px;border-radius:22px;border:3px solid var(--ink);background:var(--cream);box-shadow:0 6px 0 var(--ink);font-size:19px;line-height:1.45;cursor:pointer}
+.bubble::before{content:"";position:absolute;left:50%;top:-14px;width:22px;height:22px;margin-left:-11px;background:var(--cream);border:3px solid var(--ink);border-right:0;border-bottom:0;transform:rotate(45deg)}
+.bubble p{margin:0}
+.bubble .who{display:block;margin-bottom:4px;font-size:15px;color:#7a3fd0}
+.story-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:18px}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,247,227,.28)}
+.dots i.on{background:var(--sun)}
+</style>
+<section id="story" class="screen">
+  <div class="wiz"><img src="img/wizard.webp" alt=""></div>
+  <div class="bubble" id="bubble"><span class="who disp" data-t="wizName"></span><p id="storyText" aria-live="polite"></p></div>
+  <div class="story-row">
+    <button class="btn" id="skipBtn"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM17 4h3v16h-3z"/></svg><span data-t="skip"></span></button>
+    <div class="dots" id="dots"></div>
+    <button class="btn go" id="nextBtn"><span id="nextLabel"></span><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button>
+  </div>
+</section>
+
+<!-- ───────── Game ───────── -->
+<style>
+#game{background:var(--night)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;color:var(--cream)}
+.hud .chip{background:rgba(255,247,227,.12);min-height:38px;padding:0 10px;font-size:13px;gap:5px}
+.hud .right{display:flex;gap:6px}
+.tally{display:flex;align-items:center;gap:9px}
+.tally .side{display:flex;gap:4px}
+.tally .pip{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;opacity:.45}
+.tally .pip.on{background:currentColor;opacity:1}
+.tally .b{color:#8db6ff}.tally .r{color:#ff97a2}
+#panel{height:176px;padding:0 10px 8px;display:flex;flex-direction:column;gap:7px}
+.turn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:4px 12px;border-radius:12px;color:#fff;font-family:"Lilita One",Jua,sans-serif;font-size:16px;line-height:1.15}
+.turn small{font:800 12px Nunito,Jua,sans-serif;opacity:.9;white-space:nowrap}
+.t0{background:var(--blue)}.t1{background:var(--red)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:3px 2px 5px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);line-height:1.1;animation:bump .28s both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+.cards.t0 .card{box-shadow:0 5px 0 var(--blue-d)}.cards.t1 .card{box-shadow:0 5px 0 var(--red-d)}
+.card:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.card .pic{position:relative;display:block;width:52px;height:52px}
+.card .pic img{width:100%;height:100%}
+.card .qty{position:absolute;right:-16px;bottom:-1px;min-width:26px;padding:1px 5px;border-radius:9px;border:2px solid var(--ink);background:var(--sun);font:400 14px "Lilita One",Jua,sans-serif;font-style:normal;line-height:1.15}
+.card b{max-width:100%;font-family:"Lilita One",Jua,sans-serif;font-weight:400;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs{display:flex;align-items:center;gap:1px;max-width:100%;height:19px;padding:0 4px 0 6px;border-radius:10px;font-size:10px;overflow:hidden}
+.vs em{font-style:normal;margin-right:2px;white-space:nowrap}
+.vs img{width:17px;height:17px;border-radius:50%;flex:none}
+.vs img.here{box-shadow:0 0 0 2px var(--ink);background:var(--sun)}
+.vs.up{background:#d9f5e3;color:#0d6b3a}.vs.dn{background:#ffe1e4;color:#a3182c}
+.card:disabled{cursor:default}
+.cards.wait .card{opacity:.6}
+.cards.wait .card.chosen{opacity:1;background:#ffe9a3;transform:translateY(-3px)}
+.bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;color:var(--cream);font-family:"Lilita One",Jua,sans-serif;font-size:16px}
+.bar{display:grid;grid-template-columns:74px 1fr 34px;align-items:center;gap:8px}
+.bar .track{height:18px;border-radius:9px;border:3px solid var(--ink);background:rgba(255,247,227,.16);overflow:hidden}
+.bar .fill{height:100%;width:100%;transform-origin:left;transition:transform .15s linear}
+.bar.b .fill{background:var(--blue)}.bar.r .fill{background:var(--red)}
+.bar .n{text-align:right}
+#fieldWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px 8px}
+#field{display:block;border-radius:18px}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:0 16px;text-align:center;pointer-events:none;font-size:120px;line-height:1;color:var(--cream);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+#count.on{display:flex}
+#count span{animation:bump .4s both}
+#result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(27,23,64,.5)}
+#result.on{display:flex}
+.result-card{width:100%;max-width:330px;padding:22px 18px 20px;text-align:center;border-radius:24px;border:3px solid var(--ink);background:var(--cream);box-shadow:0 7px 0 var(--ink);animation:bump .4s both}
+.result-card h2{margin:0 0 4px;font-size:32px;line-height:1.1}
+.result-card h2.w0{color:var(--blue)}.result-card h2.w1{color:var(--red)}
+.result-card p{margin:0 0 18px;font-size:15px;color:#5b5680}
+.result-card .row{display:flex;gap:10px;justify-content:center}
+</style>
+<section id="game" class="screen">
+  <header class="hud">
+    <button class="chip" id="homeBtn"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="home"></span></button>
+    <div class="tally" aria-hidden="true">
+      <div class="side b"><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+      <div class="side r"><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+    </div>
+    <div class="right">
+      <button class="chip guideBtn"><svg viewBox="0 0 24 24"><path d="M4 4.500A2.500 2.500 0 0 1 6.500 2H20v16H6.500a.5.5 0 0 0 0 1H20v2H6.500A2.500 2.500 0 0 1 4 18.500zM8 6v2h8V6z"/></svg><span data-t="guide"></span></button>
+      <button class="chip soundBtn"><svg viewBox="0 0 24 24" class="sndIcon"></svg><span data-t="sound"></span></button>
+    </div>
+  </header>
+  <div id="panel"></div>
+  <div id="fieldWrap">
+    <canvas id="field"></canvas>
+    <div id="count" class="disp" aria-live="assertive"></div>
+    <div id="result" role="dialog" aria-modal="true">
+      <div class="result-card">
+        <h2 class="disp" id="resTitle"></h2>
+        <p id="resSub"></p>
+        <div class="row">
+          <button class="btn" id="resHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="home"></span></button>
+          <button class="btn go" id="againBtn"><svg viewBox="0 0 24 24"><path d="M12 5V1.500L7 6l5 4.500V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span data-t="again"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Fighter guide (opens over the cover or the game) ───────── -->
+<style>
+#guide{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;background:var(--cream)}
+#guide.on{display:flex}
+.g-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:3px solid var(--ink);background:var(--sun)}
+.g-head h2{margin:0;font-size:24px;line-height:1.1}
+.g-head .btn{min-height:42px;font-size:15px;padding:.3em .8em;box-shadow:0 4px 0 var(--ink)}
+.g-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 28px}
+.g-intro{margin:10px 0 4px;font-size:14.5px;line-height:1.45;color:#4a4570}
+.g-row{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;padding:14px 0;border-bottom:2px dashed rgba(27,23,64,.18)}
+.g-row>img{width:64px;height:64px;grid-row:span 4}
+.g-row h3{margin:0;font-size:20px;line-height:1.1}
+.g-row h3 small{font:800 13px Nunito,Jua,sans-serif;color:#6b6790;margin-left:6px}
+.g-row p{margin:0;font-size:14px;line-height:1.4;color:#4a4570}
+.g-vs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12.5px}
+.g-vs em{font-style:normal;min-width:52px}
+.g-vs span{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 3px;border-radius:999px}
+.g-vs span img{width:24px;height:24px}
+.g-vs.up{color:#0d6b3a}.g-vs.up span{background:#d9f5e3}
+.g-vs.dn{color:#a3182c}.g-vs.dn span{background:#ffe1e4}
+.g-note{grid-column:2;padding:6px 10px;border-radius:10px;background:#fff0b8;font-size:13.5px;line-height:1.4}
+</style>
+<section id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="g-head">
+    <h2 class="disp" id="guideTitle" data-t="guideTitle"></h2>
+    <button class="btn" id="guideClose"><svg viewBox="0 0 24 24"><path d="M6.400 4.300L12 9.900l5.600-5.600 2.100 2.100L14.100 12l5.600 5.600-2.100 2.100L12 14.100l-5.600 5.600-2.100-2.100L9.900 12 4.300 6.400z"/></svg><span data-t="close"></span></button>
+  </div>
+  <div class="g-list" id="guideList"></div>
+</section>
+</div>
+
+<script src="core.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+const TEAM=[{main:'#2f7bff',dark:'#1746b8',key:'blue'},{main:'#ff4b5c',dark:'#b81d36',key:'red'}];
+const INK='#1b1740',ORDER=['chicken','knight','bomb','bee','guardian','dragon','healer','mage','archer'];
+const sprFile=(type,team)=>type==='knight'?`img/knight_${TEAM[team].key}.webp`:`img/${type}.webp`;
+const iconFile=(type,team)=>`img/icon_${TEAM[team].key}_${type}.webp`;
+
+/* ── Words ── */
+const TXT={
+en:{start:'Start',pvp:'2 players',cpu:'vs computer',sound:'Sound',skip:'Skip',next:'Next',go:'To battle!',home:'Home',again:'Play again',
+  guide:'Guide',guideLong:'Fighter guide',guideTitle:'Who beats who',close:'Close',beats:'Beats',loses:'Loses to',
+  guideIntro:'Every fighter is strong against two others and weak against two others. A strong hit does one and a half times the damage. On a pick card, a yellow ring means that fighter is already on the other team.',
+  perPick:'{n} per pick',wizName:'Whiskers the Wizard',langOther:'한국어',
+  turn0:'Blue captain, pick your fighters',turn1:'Red captain, pick your fighters',turnYou:'Your turn. Pick your fighters',turnCpu:'Your rival is picking',
+  pickN:'Pick {n} of 3',blue:'Blue',red:'Red',you:'You',rival:'Rival',fight:'Fight!',rage:'Sudden death! Hits count double',
+  win0:'Blue team wins!',win1:'Red team wins!',youWin:'You win!',youLose:'Red team wins',tie:"It's a tie!",left:'{n} fighters still standing',tieSub:'Everybody popped at the same time',
+  story:['Psst, captain! Over here! I am Whiskers, wizard of the Star Kingdom.',
+    'Long ago, one great star lit up our whole sky, and everybody shared its light.',
+    'One night it burst. POP! Star pieces fell everywhere, and the kingdom split into Blue and Red.',
+    'Now each team wants to put the star back together, and only one team can.',
+    'You are the captain. You pick fighters three times, and your rival picks three times too.',
+    'Then the horn blows and your team fights on its own. Choose wisely, captain!'],
+  units:{chicken:['Scout Chicken','Scout Chickens','Tiny and quick. They arrive as a big flock.'],
+    knight:['Knight','Knights','Tough armor and a steady sword.'],
+    bomb:['Bomb Buddy','Bomb Buddies','Runs in and goes boom. One blast hits everyone nearby.'],
+    bee:['Bee Pilot','Bee Pilots','Flies over the front line and stings very fast.'],
+    guardian:['Stone Guardian','Stone Guardians','Huge and slow. One giant punch at a time.'],
+    dragon:['Storm Dragon','Storm Dragons','Flies. Its lightning jumps to four enemies.'],
+    healer:['Bunny Healer','Bunny Healers','Heals itself and its friends, and throws potions.'],
+    mage:['Cat Mage','Cat Mages','Magic from far away that splashes onto neighbors.'],
+    archer:['Fox Archer','Fox Archers','Shoots arrows from the longest range.']},
+  notes:{healer:'One chicken cannot beat it. It takes 12 Scout Chickens, or 12 Knights.',
+    dragon:'Two punches from the Stone Guardian knock it out, every time.',
+    guardian:'It can only punch one enemy at a time, so it is weak when many attack at once.'}},
+ko:{start:'시작',pvp:'2인용',cpu:'컴퓨터와 대결',sound:'소리',skip:'건너뛰기',next:'다음',go:'전투 시작!',home:'처음',again:'다시 하기',
+  guide:'도감',guideLong:'전사 도감',guideTitle:'누가 누구에게 강할까',close:'닫기',beats:'강함',loses:'약함',
+  guideIntro:'모든 전사는 둘에게 강하고 둘에게 약해요. 강한 상대를 때리면 피해가 1.5배예요. 고르는 카드에서 노란 테두리는 그 전사가 이미 상대 팀에 있다는 뜻이에요.',
+  perPick:'한 번에 {n}',wizName:'마법사 위스커',langOther:'English',
+  turn0:'파랑 대장, 전사를 골라요',turn1:'빨강 대장, 전사를 골라요',turnYou:'내 차례예요. 전사를 골라요',turnCpu:'상대가 고르는 중이에요',
+  pickN:'3번 중 {n}번째',blue:'파랑',red:'빨강',you:'나',rival:'상대',fight:'싸워라!',rage:'끝장 승부! 피해가 두 배',
+  win0:'파랑 팀 승리!',win1:'빨강 팀 승리!',youWin:'이겼어요!',youLose:'빨강 팀이 이겼어요',tie:'비겼어요!',left:'끝까지 남은 전사 {n}',tieSub:'모두 동시에 쓰러졌어요',
+  story:['쉿, 대장! 여기야! 나는 별 왕국의 마법사 위스커란다.',
+    '아주 오래전, 커다란 별 하나가 온 하늘을 밝혔고 모두가 그 빛을 나눠 가졌지.',
+    '그런데 어느 밤 별이 터졌어. 팡! 별 조각이 사방으로 흩어지고, 왕국은 파랑과 빨강으로 갈라졌단다.',
+    '이제 두 팀 모두 별을 다시 맞추고 싶어 해. 해낼 수 있는 팀은 딱 하나뿐이야.',
+    '네가 대장이야. 전사를 세 번 고르고, 상대도 세 번 고른단다.',
+    '뿔나팔이 울리면 전사들이 알아서 싸워. 잘 골라 보렴, 대장!'],
+  units:{chicken:['정찰 닭','마리','작고 빨라요. 큰 떼로 몰려와요.'],
+    knight:['기사','명','갑옷이 단단하고 칼을 잘 써요.'],
+    bomb:['폭탄 친구','개','달려가서 펑! 주변을 한꺼번에 날려요.'],
+    bee:['꿀벌 조종사','마리','앞줄을 넘어 날아가 아주 빠르게 쏘아요.'],
+    guardian:['바위 수호자','명','크고 느려요. 한 번에 한 명씩 큰 주먹을 날려요.'],
+    dragon:['폭풍 용','마리','하늘을 날아요. 번개가 적 넷에게 튀어요.'],
+    healer:['토끼 힐러','마리','자기와 친구들을 치료하고 물약을 던져요.'],
+    mage:['고양이 마법사','명','멀리서 쏘는 마법이 옆으로 번져요.'],
+    archer:['여우 궁수','명','가장 멀리서 화살을 쏴요.']},
+  notes:{healer:'닭 한 마리로는 못 이겨요. 정찰 닭 12마리나 기사 12명이 필요해요.',
+    dragon:'바위 수호자의 주먹 두 방이면 언제나 쓰러져요.',
+    guardian:'한 번에 한 명만 때릴 수 있어서, 여럿이 한꺼번에 덤비면 약해요.'}}
+};
+const G={lang:'en',mode:'pvp',muted:false,screen:'cover',guide:false,token:0,turn:0,options:[],picks:[[],[]],locked:false};
+const t=(k,v)=>{let s=TXT[G.lang][k]??k;if(v)for(const key in v)s=s.replace('{'+key+'}',v[key]);return s};
+const uName=(type,n)=>{const u=TXT[G.lang].units[type];return G.lang==='ko'||n===1?u[0]:u[1]};
+const uCount=type=>{const[a,b]=UNITS[type].n,u=TXT[G.lang].units[type];return(a===b?a:a+'–'+b)+(G.lang==='ko'?u[1]:'')};
+// What the guide shows. Knights also beat the Bunny Healer, but only as a crowd of 12.
+const beatsOf=type=>STRONG[type].concat(type==='knight'?['healer']:[]);
+const losesOf=type=>WEAK[type].concat(type==='healer'?['knight']:[]);
+const needs12=(a,b)=>b==='healer'&&(a==='chicken'||a==='knight');
+function applyText(){
+  document.documentElement.lang=G.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('langLabel').textContent=t('langOther');
+  $('modePvp').setAttribute('aria-pressed',G.mode==='pvp');$('modeCpu').setAttribute('aria-pressed',G.mode==='cpu');
+  document.querySelectorAll('.sndIcon').forEach(s=>s.innerHTML=G.muted
+    ?'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.500 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" fill="none"/>'
+    :'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>');
+  if(G.screen==='story')showLine(true);
+  if(G.screen==='game'){if(S.phase==='draft')drawPanel();else if(S.phase==='over')showResult(true);else drawBars(true)}
+  drawGuide();
+}
+function save(){try{localStorage.setItem('battlepop',JSON.stringify({lang:G.lang,mode:G.mode,muted:G.muted}))}catch(e){}}
+const sideName=team=>G.mode==='cpu'?t(team?'rival':'you'):t(team?'red':'blue');
+
+/* ── Sound (made in the browser, starts on first tap) ── */
+let AC=null,lastPop=0,lastZap=0;
+function ac(){if(G.muted)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,dur,type,vol,to,delay){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+(delay||0);
+  o.type=type||'sine';o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+dur);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol||.12,s+.012);g.gain.exponentialRampToValueAtTime(.0008,s+dur);
+  o.connect(g).connect(a.destination);o.start(s);o.stop(s+dur+.03)}
+function noise(dur,vol,cut){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=cut;g.gain.value=vol;
+  src.connect(f).connect(g).connect(a.destination);src.start()}
+const sfx={
+  tap(){tone(520,.08,'triangle',.1,760)},
+  pick(){tone(440,.1,'triangle',.13,660);tone(660,.14,'triangle',.13,990,.09)},
+  blip(){tone(rnd(380,560),.045,'square',.025)},
+  beep(){tone(520,.16,'square',.07)},
+  horn(){[174.600,220,261.600].forEach(f=>{tone(f,1.1,'sawtooth',.075);tone(f*1.006,1.1,'sawtooth',.05)})},
+  pop(){const n=performance.now();if(n-lastPop<45)return;lastPop=n;tone(rnd(700,1100),.07,'sine',.09,180)},
+  zap(){const n=performance.now();if(n-lastZap<220)return;lastZap=n;tone(1500,.09,'sawtooth',.035,240)},
+  boom(){noise(.5,.5,700);tone(120,.4,'sine',.3,38)},
+  rage(){tone(220,.5,'sawtooth',.08,440)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,null,i*.13))},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,.28,'triangle',.11,null,i*.18))}
+};
+
+/* ── Pictures: each fighter gets a team-colored outline; the red team faces the other way ── */
+const IMG={},SPR={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+function tinted(img,color,flip){
+  const s=144,pad=10,cv=document.createElement('canvas');cv.width=cv.height=s;const c=cv.getContext('2d');
+  if(flip){c.translate(s,0);c.scale(-1,1)}
+  c.drawImage(img,pad,pad,s-pad*2,s-pad*2);c.setTransform(1,0,0,1,0,0);
+  c.globalCompositeOperation='source-in';c.fillStyle=color;c.fillRect(0,0,s,s);return cv;
+}
+function makeSprite(img,team){
+  const s=144,pad=10,cv=document.createElement('canvas');cv.width=cv.height=s;const c=cv.getContext('2d'),flip=team===1;
+  const sil=tinted(img,TEAM[team].main,flip);
+  for(let i=0;i<14;i++){const a=i*TAU/14;c.drawImage(sil,Math.cos(a)*7,Math.sin(a)*7)}
+  if(flip){c.translate(s,0);c.scale(-1,1)}
+  c.drawImage(img,pad,pad,s-pad*2,s-pad*2);
+  return{img:cv,white:tinted(img,'#fff',flip)};
+}
+async function loadArt(){
+  const jobs=[];
+  for(const type of ORDER)for(const team of[0,1])jobs.push(loadImg(sprFile(type,team)).then(im=>{if(im)(SPR[type]=SPR[type]||[])[team]=makeSprite(im,team)}));
+  for(const k of['roast','star'])jobs.push(loadImg(`img/${k}.webp`).then(im=>IMG[k]=im));
+  await Promise.all(jobs);
+}
+function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU)}
+function drawUnit(c,a,x,y,r,tm){
+  const u=UNITS[a.type],sp=SPR[a.type]&&SPR[a.type][a.team],size=r*3.1,lift=u.fly?r*.9:0;
+  c.globalAlpha=u.fly?.3:.5;c.fillStyle=TEAM[a.team].main;ell(c,x,y+r*.95,r*(u.fly?.7:1),r*(u.fly?.25:.36));c.fill();c.globalAlpha=1;
+  const top=y-size/2-r*.25-lift+Math.sin(tm*5)*r*(u.fly?.16:.07);
+  if(sp){
+    c.drawImage(sp.img,x-size/2,top,size,size);
+    if(a.flash>0){c.globalAlpha=.6;c.drawImage(sp.white,x-size/2,top,size,size);c.globalAlpha=1}
+  }else{c.fillStyle=TEAM[a.team].main;ell(c,x,y-lift,r,r);c.fill()}
+}
+function drawField(c){
+  const{w,h}=FIELD;
+  c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
+  c.fillStyle='#86dba6';c.fillRect(0,0,w,h);
+  c.fillStyle='#79d09a';for(let y=0;y<h;y+=80)c.fillRect(0,y,w,40);
+  c.fillStyle='#f4a9a4';c.fillRect(0,0,w,34);c.fillStyle='#8fc2f5';c.fillRect(0,h-34,w,34);
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([10,9]);c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.setLineDash([]);
+  c.beginPath();c.arc(w/2,h/2,34,0,TAU);c.stroke();
+  c.restore();
+}
+/* A view owns the effects for one canvas (the cover demo and the real game each have one). */
+function makeView(quiet){
+  const V={fx:[],shake:0};
+  V.hooks={
+    pop(a){if(a.boomed)return;const r=UNITS[a.type].r;
+      V.fx.push(a.type==='chicken'?{k:'roast',x:a.x,y:a.y,r,t:0,life:1}:{k:'star',x:a.x,y:a.y,r,t:0,life:.42});if(!quiet)sfx.pop()},
+    boom(x,y,rad){V.fx.push({k:'boom',x,y,r:rad,t:0,life:.45});V.shake=7;if(!quiet)sfx.boom()},
+    burst(x,y,rad,type){V.fx.push({k:'burst',x,y,r:rad+8,col:type==='mage'?'#b98cff':'#ff7fb0',t:0,life:.28})},
+    bolt(pts){V.fx.push({k:'bolt',pts:pts.map(p=>[p[0],p[1]]),t:0,life:.16,seed:Math.random()*99});if(!quiet)sfx.zap()},
+    heal(x,y,rad){V.fx.push({k:'heal',x,y,r:rad,t:0,life:.5})},
+    rage(){if(!quiet)showRage()}
+  };
+  return V;
+}
+function drawWorld(c,S,V,tm,dt){
+  c.save();
+  if(V.shake>.2){c.translate(rnd(-1,1)*V.shake,rnd(-1,1)*V.shake);V.shake*=Math.pow(.002,dt)}
+  drawField(c);
+  for(const f of V.fx)if(f.k==='heal'){const p=Math.min(1,f.t/f.life);c.globalAlpha=(1-p)*.5;c.strokeStyle='#3ddc84';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,f.r*(.3+p*.7),0,TAU);c.stroke();c.globalAlpha=1}
+  const list=S.units.slice().sort((a,b)=>(UNITS[a.type].fly?1e4:0)+a.y-(UNITS[b.type].fly?1e4:0)-b.y);
+  for(const a of list){
+    const u=UNITS[a.type],age=S.time-a.born;if(age<0)continue;
+    const p=Math.min(1,age/.3),sc=p<1?1+2.4*Math.pow(p-1,3)+1.4*Math.pow(p-1,2):1;
+    const lx=a.x+a.ax*u.r*.5*a.lunge,ly=a.y+a.ay*u.r*.5*a.lunge;
+    drawUnit(c,a,lx,ly,u.r*Math.max(.05,sc),tm+a.id*.7);
+    if(a.maxhp>=90&&a.hp<a.maxhp){const bw=u.r*1.8,by=ly-u.r*(u.fly?2.9:2.1);c.fillStyle=INK;c.fillRect(lx-bw/2-1,by-1,bw+2,5);c.fillStyle=TEAM[a.team].main;c.fillRect(lx-bw/2,by,bw*Math.max(0,a.hp/a.maxhp),3)}
+  }
+  for(const s of S.shots){
+    c.save();c.translate(s.x,s.y);
+    if(s.type==='archer'){c.rotate(s.ang);c.strokeStyle='#6b4423';c.lineWidth=2;c.beginPath();c.moveTo(-6,0);c.lineTo(5,0);c.stroke();c.fillStyle=TEAM[s.team].main;c.beginPath();c.moveTo(5,-2.500);c.lineTo(9,0);c.lineTo(5,2.500);c.closePath();c.fill()}
+    else{const col=s.type==='mage'?'#b98cff':'#ff7fb0';c.fillStyle=col;c.globalAlpha=.4;ell(c,0,0,8,8);c.fill();c.globalAlpha=1;ell(c,0,0,4.500,4.500);c.fill();c.fillStyle='#fff';ell(c,-1,-1,1.800,1.800);c.fill()}
+    c.restore();
+  }
+  for(const f of V.fx){
+    f.t+=dt;const p=Math.min(1,f.t/f.life);
+    if(f.k==='star'){const sz=f.r*(1.6+p*2.2);c.globalAlpha=1-p*p;if(IMG.star)c.drawImage(IMG.star,f.x-sz/2,f.y-sz/2,sz,sz);c.globalAlpha=1}
+    else if(f.k==='roast'){const sz=f.r*3;c.globalAlpha=p<.6?1:1-(p-.6)/.4;if(IMG.roast)c.drawImage(IMG.roast,f.x-sz/2,f.y-sz/2-p*6,sz,sz);c.globalAlpha=1}
+    else if(f.k==='boom'){c.globalAlpha=(1-p)*.85;c.fillStyle='#ffd23f';ell(c,f.x,f.y,f.r*(.3+p*.8),f.r*(.3+p*.8));c.fill();c.fillStyle='#ff7a2f';ell(c,f.x,f.y,f.r*(.15+p*.5),f.r*(.15+p*.5));c.fill();
+      c.globalAlpha=1-p;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(f.x,f.y,f.r*(.4+p*.9),0,TAU);c.stroke();c.globalAlpha=1}
+    else if(f.k==='burst'){c.globalAlpha=(1-p)*.6;c.fillStyle=f.col;ell(c,f.x,f.y,f.r*(.4+p*.6),f.r*(.4+p*.6));c.fill();c.globalAlpha=1}
+    else if(f.k==='bolt'){c.globalAlpha=1-p;c.lineJoin='round';
+      for(const[col,w]of[['#6fb6ff',5],['#fffbd1',2]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(f.pts[0][0],f.pts[0][1]-16);
+        for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],ay=i===1?a[1]-16:a[1],mx=(a[0]+b[0])/2+Math.sin(f.seed+i*7)*7,my=(ay+b[1])/2+Math.cos(f.seed+i*5)*7;c.lineTo(mx,my);c.lineTo(b[0],b[1])}
+        c.stroke()}
+      c.globalAlpha=1}
+    else if(f.k==='conf'){f.vy+=260*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;c.save();c.translate(f.x,f.y);c.rotate(f.t*f.spin);c.fillStyle=f.col;c.fillRect(-4,-2.500,8,5);c.restore()}
+  }
+  V.fx=V.fx.filter(f=>f.t<f.life);
+  c.restore();
+}
+
+/* ── Screens ── */
+let S=newState();const V=makeView(false);
+const field=$('field'),fctx=field.getContext('2d');
+const coverCv=$('coverCanvas'),cctx=coverCv.getContext('2d');
+let fScale=1,demo=null;const demoV=makeView(true);
+function show(name){
+  G.screen=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===name));
+  fit();
+}
+function fit(){
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  if(G.screen==='game'){
+    const w=$('fieldWrap'),aw=w.clientWidth-16,ah=w.clientHeight-8,s=Math.max(.2,Math.min(aw/FIELD.w,ah/FIELD.h));
+    field.style.width=FIELD.w*s+'px';field.style.height=FIELD.h*s+'px';
+    field.width=Math.round(FIELD.w*s*dpr);field.height=Math.round(FIELD.h*s*dpr);fScale=s*dpr;
+  }else if(G.screen==='cover'){
+    coverCv.width=Math.round(coverCv.clientWidth*dpr);coverCv.height=Math.round(coverCv.clientHeight*dpr);
+  }
+}
+addEventListener('resize',fit);
+
+/* Cover: a small battle keeps playing behind the title */
+function newDemo(){
+  demo=newState();
+  for(let i=0;i<3;i++)for(const team of[0,1]){const o=makeOptions()[0];spawnGroup(demo,team,o.type,o.n)}
+  demo.phase='battle';demo.rest=0;demoV.fx=[];
+}
+
+/* Fighter guide */
+function chipHTML(type,from,to){
+  return`<span><img src="${sprFile(type,0)}" alt="">${TXT[G.lang].units[type][0]}${needs12(from,to)?' ×12':''}</span>`;
+}
+function drawGuide(){
+  $('guideList').innerHTML=`<p class="g-intro">${t('guideIntro')}</p>`+ORDER.map(type=>{
+    const u=TXT[G.lang].units[type],note=TXT[G.lang].notes[type];
+    return`<div class="g-row"><img src="${iconFile(type,0)}" alt="">
+      <h3 class="disp">${u[0]}<small>${t('perPick',{n:uCount(type)})}</small></h3>
+      <p>${u[2]}</p>
+      <div class="g-vs up"><em>${t('beats')}</em>${beatsOf(type).map(x=>chipHTML(x,type,x)).join('')}</div>
+      <div class="g-vs dn"><em>${t('loses')}</em>${losesOf(type).map(x=>chipHTML(x,x,type)).join('')}</div>
+      ${note?`<div class="g-note">${note}</div>`:''}</div>`}).join('');
+}
+function openGuide(){sfx.tap();G.guide=true;$('guide').classList.add('on');$('guideList').scrollTop=0;$('guideClose').focus({preventScroll:true})}
+function closeGuide(){G.guide=false;$('guide').classList.remove('on')}
+
+/* Story */
+let line=0,typed=0,typeAcc=0,lineDone=false;
+function startStory(){line=0;show('story');showLine(false)}
+function showLine(full){
+  const lines=TXT[G.lang].story;
+  typed=full?lines[line].length:0;lineDone=full;typeAcc=0;
+  $('storyText').textContent=lines[line].slice(0,typed);
+  $('nextLabel').textContent=line===lines.length-1?t('go'):t('next');
+  $('dots').innerHTML=lines.map((_,i)=>`<i class="${i<=line?'on':''}"></i>`).join('');
+}
+function storyTick(dt){
+  if(lineDone)return;
+  const text=TXT[G.lang].story[line];typeAcc+=dt;
+  while(typeAcc>.028&&typed<text.length){typeAcc-=.028;typed++;if(typed%3===0&&text[typed-1]!==' ')sfx.blip()}
+  $('storyText').textContent=text.slice(0,typed);
+  if(typed>=text.length)lineDone=true;
+}
+function storyNext(){
+  sfx.tap();
+  if(!lineDone){showLine(true);return}
+  if(line<TXT[G.lang].story.length-1){line++;showLine(false)}else startGame();
+}
+
+/* Draft */
+function startGame(){
+  G.token++;G.turn=0;G.picks=[[],[]];G.locked=false;
+  S=newState();V.fx=[];V.shake=0;startTotals=null;
+  $('result').classList.remove('on');$('count').classList.remove('on');
+  show('game');applyText();nextTurn();
+}
+function nextTurn(){
+  drawPips();
+  if(G.turn>=6){countdown();return}
+  const team=G.turn%2;G.options=makeOptions();G.locked=false;drawPanel();
+  if(G.mode==='cpu'&&team===1){
+    G.locked=true;const tok=G.token;
+    setTimeout(()=>{if(tok!==G.token)return;const i=cpuChoice(G.options);
+      const cards=document.querySelectorAll('#panel .card');if(cards[i])cards[i].classList.add('chosen');
+      setTimeout(()=>{if(tok===G.token)commit(i)},700)},1000);
+  }
+}
+function cpuChoice(opts){
+  let best=0,bs=-9;
+  opts.forEach((o,i)=>{let s=rnd(0,.5);
+    for(const foe of G.picks[0]){if(STRONG[o.type].includes(foe))s+=1;if(STRONG[foe].includes(o.type))s-=.8}
+    if(s>bs){bs=s;best=i}});
+  return best;
+}
+function drawPips(){
+  document.querySelectorAll('.tally .b .pip').forEach((p,i)=>p.classList.toggle('on',i<G.picks[0].length));
+  document.querySelectorAll('.tally .r .pip').forEach((p,i)=>p.classList.toggle('on',i<G.picks[1].length));
+}
+function drawPanel(){
+  const team=G.turn%2,foe=team^1,cpuTurn=G.mode==='cpu'&&team===1;
+  const title=G.mode==='cpu'?(cpuTurn?t('turnCpu'):t('turnYou')):t('turn'+team);
+  const mini=x=>`<img src="${sprFile(x,foe)}" alt="${TXT[G.lang].units[x][0]}" title="${TXT[G.lang].units[x][0]}"${G.picks[foe].includes(x)?' class="here"':''}>`;
+  const p=$('panel');
+  p.innerHTML=`<div class="turn t${team}"><span>${title}</span><small>${t('pickN',{n:G.picks[team].length+1})}</small></div><div class="cards t${team}${cpuTurn?' wait':''}"></div>`;
+  const row=p.lastChild;
+  G.options.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='card';b.disabled=cpuTurn;
+    b.setAttribute('aria-label',`${o.n} ${uName(o.type,o.n)}`);
+    b.innerHTML=`<span class="pic"><img src="${iconFile(o.type,team)}" alt=""><i class="qty">×${o.n}</i></span><b>${uName(o.type,o.n)}</b>
+      <span class="vs up"><em>${t('beats')}</em>${STRONG[o.type].map(mini).join('')}</span>
+      <span class="vs dn"><em>${t('loses')}</em>${WEAK[o.type].map(mini).join('')}</span>`;
+    b.addEventListener('click',()=>choose(i));row.append(b);
+  });
+}
+function choose(i){if(G.locked||G.guide||S.phase!=='draft'||G.turn>=6)return;G.locked=true;commit(i)}
+function commit(i){
+  const team=G.turn%2,o=G.options[i];
+  spawnGroup(S,team,o.type,o.n);G.picks[team].push(o.type);G.turn++;sfx.pick();drawPips();
+  document.querySelectorAll('#panel .card').forEach((c,k)=>{c.disabled=true;if(k===i)c.classList.add('chosen')});
+  const row=document.querySelector('#panel .cards');if(row)row.classList.add('wait');
+  const tok=G.token;setTimeout(()=>{if(tok===G.token)nextTurn()},560);
+}
+
+/* Countdown, battle, result */
+let startTotals=null,barsEl=null;
+function banner(txt,size){
+  const el=$('count');el.classList.add('on');el.innerHTML='';el.style.fontSize=size||'';
+  const sp=document.createElement('span');sp.textContent=txt;el.append(sp);
+}
+function countdown(){
+  const tok=G.token;
+  startTotals=teamStats(S);drawBars(true);
+  ['3','2','1',t('fight')].forEach((txt,i)=>setTimeout(()=>{
+    if(tok!==G.token)return;
+    banner(txt,i===3?'84px':'');
+    if(i<3)sfx.beep();else{sfx.horn();S.phase='battle'}
+  },i*800));
+  setTimeout(()=>{if(tok===G.token)$('count').classList.remove('on')},3*800+900);
+}
+function showRage(){
+  const tok=G.token;banner(t('rage'),'40px');sfx.rage();
+  setTimeout(()=>{if(tok===G.token&&S.phase==='battle')$('count').classList.remove('on')},1500);
+}
+function drawBars(rebuild){
+  const p=$('panel');
+  if(rebuild||!p.querySelector('.bars')){
+    p.innerHTML=`<div class="bars">
+      <div class="bar r"><span>${sideName(1)}</span><div class="track"><div class="fill"></div></div><span class="n"></span></div>
+      <div class="bar b"><span>${sideName(0)}</span><div class="track"><div class="fill"></div></div><span class="n"></span></div></div>`;
+    barsEl={r:p.querySelector('.bar.r'),b:p.querySelector('.bar.b')};
+  }
+  if(!startTotals)return;
+  const st=teamStats(S);
+  [['b',0],['r',1]].forEach(([k,i])=>{
+    barsEl[k].querySelector('.fill').style.transform=`scaleX(${Math.max(0,Math.min(1,st[i].hp/(startTotals[i].hp||1)))})`;
+    barsEl[k].querySelector('.n').textContent=st[i].n;
+  });
+}
+let resultShown=false;
+function showResult(textOnly){
+  const w=S.winner,st=teamStats(S),h=$('resTitle');
+  h.className='disp'+(w>=0?' w'+w:'');
+  h.textContent=w<0?t('tie'):G.mode==='cpu'?(w===0?t('youWin'):t('youLose')):t('win'+w);
+  $('resSub').textContent=w<0?t('tieSub'):t('left',{n:st[w].n});
+  if(textOnly)return;
+  $('count').classList.remove('on');$('result').classList.add('on');
+  if(w<0||(G.mode==='cpu'&&w===1))sfx.lose();else sfx.win();
+  if(w>=0)for(let i=0;i<70;i++)V.fx.push({k:'conf',x:rnd(20,FIELD.w-20),y:rnd(-60,40),vx:rnd(-40,40),vy:rnd(20,120),spin:rnd(-8,8),col:[TEAM[w].main,'#ffd23f','#fff7e3'][i%3],t:0,life:rnd(2,3.200)});
+  $('againBtn').focus({preventScroll:true});
+}
+function goHome(){G.token++;S.phase='idle';$('result').classList.remove('on');$('count').classList.remove('on');newDemo();show('cover')}
+function goBack(){if(G.guide){sfx.tap();closeGuide()}else if(G.screen!=='cover'){sfx.tap();goHome()}}
+
+/* ── Loop ── */
+let last=performance.now(),overAt=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const tm=now/1000;
+  if(G.guide){requestAnimationFrame(frame);return}
+  if(G.screen==='cover'){
+    if(!demo)newDemo();
+    step(demo,dt,demoV.hooks);
+    if(demo.phase==='over'){demo.rest+=dt;if(demo.rest>1.6)newDemo()}
+    const cw=coverCv.width,ch=coverCv.height,s=Math.max(cw/FIELD.w,ch/FIELD.h);
+    cctx.setTransform(s,0,0,s,(cw-FIELD.w*s)/2,(ch-FIELD.h*s)/2);
+    drawWorld(cctx,demo,demoV,tm,dt);
+  }else if(G.screen==='story'){
+    storyTick(dt);
+  }else if(G.screen==='game'){
+    const was=S.phase;
+    step(S,dt,V.hooks);
+    if(S.phase==='battle'||was==='battle')drawBars(false);
+    if(was==='battle'&&S.phase==='over'){overAt=now;resultShown=false}
+    if(S.phase==='over'&&!resultShown&&now-overAt>900){resultShown=true;showResult(false)}
+    fctx.setTransform(fScale,0,0,fScale,0,0);fctx.clearRect(0,0,FIELD.w,FIELD.h);
+    drawWorld(fctx,S,V,tm,dt);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ── Buttons, keys, swipe back ── */
+$('startBtn').addEventListener('click',()=>{sfx.pick();startStory()});
+$('modePvp').addEventListener('click',()=>{G.mode='pvp';sfx.tap();applyText();save()});
+$('modeCpu').addEventListener('click',()=>{G.mode='cpu';sfx.tap();applyText();save()});
+$('langBtn').addEventListener('click',()=>{G.lang=G.lang==='en'?'ko':'en';sfx.tap();applyText();save()});
+document.querySelectorAll('.soundBtn').forEach(b=>b.addEventListener('click',()=>{G.muted=!G.muted;applyText();save();sfx.tap()}));
+document.querySelectorAll('.guideBtn').forEach(b=>b.addEventListener('click',openGuide));
+$('guideClose').addEventListener('click',()=>{sfx.tap();closeGuide()});
+$('skipBtn').addEventListener('click',()=>{sfx.tap();startGame()});
+$('nextBtn').addEventListener('click',storyNext);
+$('bubble').addEventListener('click',storyNext);
+$('homeBtn').addEventListener('click',()=>{sfx.tap();goHome()});
+$('resHome').addEventListener('click',()=>{sfx.tap();goHome()});
+$('againBtn').addEventListener('click',()=>{sfx.tap();startGame()});
+addEventListener('keydown',e=>{
+  if(G.screen==='game'&&S.phase==='draft'&&['1','2','3'].includes(e.key))choose(+e.key-1);
+  if(e.key==='Escape')goBack();
+});
+// Swipe from the left edge to the right goes back (closes the guide first)
+let sx=null,sy=0;
+addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX-$('app').getBoundingClientRect().left<32?p.clientX:null;sy=p.clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const p=e.changedTouches[0];if(p.clientX-sx>70&&Math.abs(p.clientY-sy)<70)goBack();sx=null},{passive:true});
+
+/* ── Boot ── */
+function boot(d){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('battlepop')||'{}')||{}}catch(e){}
+  const src=Object.assign({},saved,d||{});
+  if(src.lang==='ko'||src.lang==='en')G.lang=src.lang;else if((navigator.language||'').startsWith('ko'))G.lang='ko';
+  if(src.mode==='cpu'||src.mode==='pvp')G.mode=src.mode;
+  G.muted=!!src.muted;
+  applyText();fit();
+  loadArt().then(()=>requestAnimationFrame(frame));
+}
+window.claude?.hot?.snapshot?.(()=>({lang:G.lang,mode:G.mode,muted:G.muted}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
