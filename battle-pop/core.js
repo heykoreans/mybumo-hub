@@ -20,6 +20,7 @@ const STRONG={
 };
 const WEAK={};for(const k in STRONG)for(const v of STRONG[k])(WEAK[v]=WEAK[v]||[]).push(k);
 const BONUS=1.5,SPLASH=.5,STEP=1/60;
+let BOOST=2;   // a shield or an upgrade multiplies health by this
 // The Bunny Healer's potion shield: these attackers only do part of their damage to it.
 const RESIST={healer:{knight:.55,bee:.35}};
 // After RAGE_AT seconds every hit counts double and healing stops, so no battle drags on.
@@ -42,8 +43,10 @@ function makeOptions(){
   return keys.slice(0,3).map(type=>{const[a,b]=UNITS[type].n;return{type,n:a+Math.floor(Math.random()*(b-a+1))}});
 }
 // pos: where the captain dropped the group ({x,y} on the field). Without it the group gets a spot by its role.
-function spawnGroup(S,team,type,n,pos){
+// boost: {s:shield, u:upgraded form}. Each one means the fighter needs twice as many hits (double health).
+function spawnGroup(S,team,type,n,pos,boost){
   const u=UNITS[type],sp=u.r*2.3,cols=Math.ceil(Math.sqrt(n*2)),rows=Math.ceil(n/cols),mid=FIELD.h/2;
+  const sh=!!(boost&&boost.s),up=!!(boost&&boost.u),hp=u.hp*(sh?BOOST:1)*(up?BOOST:1);
   const half=(cols-1)/2*sp,lo=Math.min(half+u.r+12,FIELD.w/2),hi=Math.max(FIELD.w-half-u.r-12,FIELD.w/2);
   let cx,d0;
   if(pos){
@@ -57,13 +60,13 @@ function spawnGroup(S,team,type,n,pos){
   }
   for(let i=0;i<n;i++){
     const col=i%cols,row=Math.floor(i/cols),d=d0+row*sp;
-    S.units.push({id:UID++,team,type,hp:u.hp,maxhp:u.hp,
+    S.units.push({id:UID++,team,type,hp,maxhp:hp,base:u.hp,sh,up,
       x:cx+(col-(cols-1)/2)*sp+rnd(-1.5,1.5),y:team===0?mid+d:mid-d,
       cd:rnd(0,u.cd),seek:0,pulse:rnd(0,1),tg:null,ax:0,ay:team===0?-1:1,lunge:0,flash:0,born:S.time+i*.02});
   }
 }
 function hitFor(from,e,base){
-  if(from==='guardian'&&e.type==='dragon')return Math.ceil(e.maxhp/2); // two punches, always
+  if(from==='guardian'&&e.type==='dragon')return Math.ceil(e.base/2); // two punches (four with a shield or as Thunder Dragon)
   const res=RESIST[e.type]&&RESIST[e.type][from];if(res)return base*res;
   return STRONG[from].includes(e.type)?base*BONUS:base;
 }
@@ -165,7 +168,7 @@ function step(S,dt,fx){
 function buildMatch(seed,picks,animateLast){
   seedRng(seed);UID=1;RAGE=1;
   const S=newState();let lastFrom=0;
-  for(const p of picks){lastFrom=S.units.length;spawnGroup(S,p.team,p.type,p.n,typeof p.x==='number'&&typeof p.y==='number'?p:null)}
+  for(const p of picks){lastFrom=S.units.length;spawnGroup(S,p.team,p.type,p.n,typeof p.x==='number'&&typeof p.y==='number'?p:null,p)}
   for(let i=0;i<90;i++)step(S,STEP);
   S.units.forEach((a,i)=>{a.born=animateLast&&i>=lastFrom?S.time+(i-lastFrom)*.02:-9});
   return S;
@@ -175,4 +178,4 @@ function teamStats(S){
   for(const a of S.units){o[a.team].n++;o[a.team].hp+=a.hp}
   return o;
 }
-if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,STEP,newState,makeOptions,spawnGroup,step,teamStats,buildMatch,seedRng};
+if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,STEP,newState,makeOptions,spawnGroup,step,teamStats,buildMatch,seedRng,setBoost:b=>BOOST=b};
