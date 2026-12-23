@@ -20,8 +20,7 @@ const STRONG={
 };
 const WEAK={};for(const k in STRONG)for(const v of STRONG[k])(WEAK[v]=WEAK[v]||[]).push(k);
 const BONUS=1.5,SPLASH=.5,STEP=1/60;
-let BOOST=2,UPDMG=1.5;   // a shield or an upgrade multiplies health by BOOST; an upgrade multiplies damage by UPDMG
-const STARS=3,COST={s:1,u:2};   // every battle each captain gets STARS to spend: a shield costs 1, an upgrade 2
+let BOOST=2;   // a shield or an upgrade multiplies health by this
 // The Bunny Healer's potion shield: these attackers only do part of their damage to it.
 const RESIST={healer:{knight:.55,bee:.35}};
 // After RAGE_AT seconds every hit counts double and healing stops, so no battle drags on.
@@ -44,8 +43,7 @@ function makeOptions(){
   return keys.slice(0,3).map(type=>{const[a,b]=UNITS[type].n;return{type,n:a+Math.floor(Math.random()*(b-a+1))}});
 }
 // pos: where the captain dropped the group ({x,y} on the field). Without it the group gets a spot by its role.
-// boost: {s:shield, u:upgraded form}. A shield means twice as many hits are needed (double health).
-// The upgraded form also needs twice as many hits and hits harder (UPDMG).
+// boost: {s:shield, u:upgraded form}. Each one means the fighter needs twice as many hits (double health).
 function spawnGroup(S,team,type,n,pos,boost){
   const u=UNITS[type],sp=u.r*2.3,cols=Math.ceil(Math.sqrt(n*2)),rows=Math.ceil(n/cols),mid=FIELD.h/2;
   const sh=!!(boost&&boost.s),up=!!(boost&&boost.u),hp=u.hp*(sh?BOOST:1)*(up?BOOST:1);
@@ -62,13 +60,12 @@ function spawnGroup(S,team,type,n,pos,boost){
   }
   for(let i=0;i<n;i++){
     const col=i%cols,row=Math.floor(i/cols),d=d0+row*sp;
-    S.units.push({id:UID++,team,type,hp,maxhp:hp,base:u.hp,sh,up,dm:up?UPDMG:1,
+    S.units.push({id:UID++,team,type,hp,maxhp:hp,base:u.hp,sh,up,
       x:cx+(col-(cols-1)/2)*sp+rnd(-1.5,1.5),y:team===0?mid+d:mid-d,
       cd:rnd(0,u.cd),seek:0,pulse:rnd(0,1),tg:null,ax:0,ay:team===0?-1:1,lunge:0,flash:0,born:S.time+i*.02});
   }
 }
-function hitFor(from,e,base,dm){
-  base*=dm||1;
+function hitFor(from,e,base){
   if(from==='guardian'&&e.type==='dragon')return Math.ceil(e.base/2); // two punches (four with a shield or as Thunder Dragon)
   const res=RESIST[e.type]&&RESIST[e.type][from];if(res)return base*res;
   return STRONG[from].includes(e.type)?base*BONUS:base;
@@ -112,7 +109,7 @@ function step(S,dt,fx){
       if(d>u.range+u.r+UNITS[g.type].r+2){a.x+=a.ax*u.spd*dt;a.y+=a.ay*u.spd*dt}
       else if(u.blast){
         a.hp=0;a.boomed=true;fx.boom(a.x,a.y,u.blast,a.team);
-        splashHit(us,a.x,a.y,u.blast,a.type,u.dmg*a.dm,a.team,null);
+        splashHit(us,a.x,a.y,u.blast,a.type,u.dmg,a.team,null);
       }else if(a.cd<=0){
         a.cd=u.cd;a.lunge=1;
         if(u.chain){
@@ -122,11 +119,11 @@ function step(S,dt,fx){
             for(const e of us){if(e.team===a.team||e.hp<=0||hit.includes(e))continue;const q=(e.x-last.x)**2+(e.y-last.y)**2;if(q<nd){nd=q;nx=e}}
             if(!nx)break;hit.push(nx);pts.push([nx.x,nx.y]);
           }
-          for(const e of hit)hurt(e,hitFor(a.type,e,u.dmg,a.dm));
+          for(const e of hit)hurt(e,hitFor(a.type,e,u.dmg));
           fx.bolt(pts);
         }
-        else if(u.shot)S.shots.push({x:a.x,y:a.y,tg:g,tx:g.x,ty:g.y,team:a.team,type:a.type,dm:a.dm,ang:Math.atan2(dy,dx)});
-        else hurt(g,hitFor(a.type,g,u.dmg,a.dm));
+        else if(u.shot)S.shots.push({x:a.x,y:a.y,tg:g,tx:g.x,ty:g.y,team:a.team,type:a.type,ang:Math.atan2(dy,dx)});
+        else hurt(g,hitFor(a.type,g,u.dmg));
       }
     }
     for(const s of S.shots){
@@ -135,8 +132,8 @@ function step(S,dt,fx){
       const dx=s.tx-s.x,dy=s.ty-s.y,d=dist(dx,dy),mv=u.shot*dt;
       if(d<=mv+2){
         s.done=true;
-        if(s.tg.hp>0)hurt(s.tg,hitFor(s.type,s.tg,u.dmg,s.dm));
-        if(u.splash){splashHit(us,s.tx,s.ty,u.splash,s.type,u.dmg*SPLASH*s.dm,s.team,s.tg);fx.burst(s.tx,s.ty,u.splash,s.type)}
+        if(s.tg.hp>0)hurt(s.tg,hitFor(s.type,s.tg,u.dmg));
+        if(u.splash){splashHit(us,s.tx,s.ty,u.splash,s.type,u.dmg*SPLASH,s.team,s.tg);fx.burst(s.tx,s.ty,u.splash,s.type)}
       }else{s.x+=dx/d*mv;s.y+=dy/d*mv;s.ang=Math.atan2(dy,dx)}
     }
     S.shots=S.shots.filter(s=>!s.done);
@@ -181,4 +178,4 @@ function teamStats(S){
   for(const a of S.units){o[a.team].n++;o[a.team].hp+=a.hp}
   return o;
 }
-if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,STEP,newState,makeOptions,spawnGroup,step,teamStats,buildMatch,seedRng,STARS,COST,setBoost:b=>BOOST=b,setUpDmg:d=>UPDMG=d};
+if(typeof module!=='undefined')module.exports={FIELD,UNITS,STRONG,WEAK,RESIST,STEP,newState,makeOptions,spawnGroup,step,teamStats,buildMatch,seedRng,setBoost:b=>BOOST=b};

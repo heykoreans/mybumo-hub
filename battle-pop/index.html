@@ -142,13 +142,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .tally .pip.on{background:currentColor;opacity:1}
 .tally .b{color:#8db6ff}.tally .r{color:#ff97a2}
 .tally b{font-weight:400;font-size:15px;white-space:nowrap}
-#panel{padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
+#panel{height:212px;padding:0 8px 8px;display:flex;flex-direction:column;gap:7px}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:4px 12px;border-radius:12px;color:#fff;font-family:"Lilita One",Jua,sans-serif;font-size:16px;line-height:1.15}
 .turn small{font:800 12px Nunito,Jua,sans-serif;opacity:.9;white-space:nowrap}
 .turn{position:relative;overflow:hidden}
 .turn .tm{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--sun);transform-origin:left}
 .t0{background:var(--blue)}.t1{background:var(--red)}
-.cards{height:142px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:0}
 .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:3px 3px 6px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);line-height:1.1;animation:bump .28s both}
 .card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
 .cards.t0 .card{box-shadow:0 5px 0 var(--blue-d)}.cards.t1 .card{box-shadow:0 5px 0 var(--red-d)}
@@ -164,23 +164,15 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .vs.up{background:#c8f0d6;color:#0a5c31}.vs.dn{background:#ffd3d8;color:#96142a}
 .card:disabled{cursor:default}
 .card .pic .star-badge{left:-12px;top:-3px;width:21px;height:21px;font-size:12px}
-.star-badge[hidden]{display:none!important}
-/* power stars: every battle each captain gets the same three to spend on boosts */
-.boost{display:flex;align-items:center;gap:6px;min-height:38px;color:var(--cream)}
-.boost .stars{flex:none;font-size:23px;line-height:1;letter-spacing:1px;color:var(--sun)}
-.boost .who{font:400 15px "Lilita One",Jua,sans-serif}
-.bst{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 6px;border-radius:12px;border:2.500px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:0 3px 0 var(--ink);font:400 15px "Lilita One",Jua,sans-serif;white-space:nowrap}
-.bst svg{width:17px;height:17px;fill:currentColor;flex:none}
-.bst i{font-style:normal;font-size:13px;padding:1px 6px;border-radius:999px;background:var(--ink);color:var(--sun)}
-.bst[aria-pressed=true]{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.bst:disabled{opacity:.4;cursor:default}
-
+.sh-btn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.18);color:#fff;font:400 14px "Lilita One",Jua,sans-serif;white-space:nowrap}
+.sh-btn svg{width:16px;height:16px;fill:currentColor}
+.sh-btn[aria-pressed=true]{background:var(--sun);border-color:var(--ink);color:var(--ink)}
 .card.back{font:400 54px "Lilita One",Jua,sans-serif;color:var(--cream);animation:none}
 .cards.t0 .card.back{background:var(--blue)}.cards.t1 .card.back{background:var(--red)}
 .cards.wait .card{opacity:.6}
 .cards.wait .card.chosen,.card.sel{opacity:1;background:#ffe9a3;transform:translateY(-3px)}
 #field.aim{cursor:crosshair}
-.bars{min-height:84px;display:flex;align-items:center;gap:12px;color:var(--cream);font-family:"Lilita One",Jua,sans-serif;font-size:16px}
+.bars{flex:1;display:flex;align-items:center;gap:12px;color:var(--cream);font-family:"Lilita One",Jua,sans-serif;font-size:16px}
 .bar-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .speed{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:66px;height:72px;border-radius:16px;border:3px solid var(--ink);background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--ink);font-family:"Lilita One",Jua,sans-serif;line-height:1.05}
 .speed:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -210,7 +202,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .result-card .score{flex-wrap:wrap}
 .result-card .row{display:flex;gap:10px;justify-content:center}
 .result-card .row .btn{white-space:nowrap;font-size:16px;min-height:46px;padding:.4em .9em}
-.result-card .coins{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;margin:-6px auto 8px;padding:3px 12px;border-radius:999px;background:#ffeebf;font-size:14px;color:var(--ink)}
+.result-card .coins{display:flex;align-items:center;justify-content:center;gap:6px;margin:-6px 0 8px;font-size:14px;color:var(--ink)}
 .result-card .coins svg{width:20px;height:20px}
 .result-card .coins b{font:400 18px "Lilita One",Jua,sans-serif}
 .result-card .coins span{color:#0a5c31}
@@ -259,7 +251,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
       <h2 class="disp" id="resTitle"></h2>
       <p id="resSub"></p>
       <div class="score disp" id="resScore"></div>
-      <button class="coins" id="resCoins"></button>
+      <p class="coins" id="resCoins"></p>
       <div class="quiz" id="quiz" hidden>
         <p class="q-title" id="qTitle"></p>
         <p class="q-text" id="qText"></p>
@@ -306,7 +298,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .s-row{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:6px 12px;padding:13px 0;border-bottom:2px dashed rgba(27,23,64,.18)}
 .s-row .pic{position:relative;width:58px;height:58px}
 .s-row .pic img{width:100%;height:100%}
-.s-row .swatch{width:58px;height:58px;border-radius:14px;border:3px solid var(--ink)}
+.s-row .pic.shield{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid var(--ink);background:#bfe9ff}
+.s-row .pic.shield svg{width:32px;height:32px;fill:#2f7bff;stroke:var(--ink);stroke-width:1.500}
 .star-badge{position:absolute;left:-5px;top:-5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--ink);background:var(--sun);font:400 14px/1 "Lilita One",sans-serif;font-style:normal;color:var(--ink)}
 .s-row h3{margin:0;font-size:18px;line-height:1.15}
 .s-row h3 small{display:block;font:800 12.5px Nunito,Jua,sans-serif;color:#6b6790}
@@ -352,7 +345,6 @@ const ICON={
   share:'<svg viewBox="0 0 24 24"><path d="M12 2l5 5-2.100 2.100-1.400-1.400V15h-3V7.700L9.100 9.100 7 7zM5 12h3v7h8v-7h3v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></svg>',
   coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#1b1740" stroke-width="2"/><path d="M12 6.300l1.750 3.600 3.950.550-2.850 2.800.680 3.950L12 15.340 8.470 17.200l.680-3.950-2.850-2.800 3.950-.550z" fill="#fff7e3" stroke="#1b1740" stroke-width="1"/></svg>',
   shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.400 9.300-8 11-4.600-1.700-8-6-8-11V5z"/></svg>',
-  up:'<svg viewBox="0 0 24 24"><path d="M12 3l8 8h-5v10H9V11H4z"/></svg>',
   ff:'<svg viewBox="0 0 24 24"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg>'
 };
 
@@ -363,7 +355,7 @@ en:{start:'Start',online:'Online match',cpu:'vs computer',sound:'Sound',skip:'Sk
   guideIntro:'Every fighter is strong against two others and weak against two others. A strong hit does one and a half times the damage. On a pick card, a yellow ring means that fighter is already on the other team. After you pick a card, tap your side of the field to choose where they start.',
   perPick:'{n} per pick',wizName:'Whiskers the Wizard',langOther:'한국어',
   turnYou:'Your turn. Pick your fighters',turnPlace:'Now tap your side of the field',placeHint:'Tap to place them here',turnCpu:'Your rival is picking',
-  pickN:'Pick {n} of 3',you:'You',rival:'Rival',fight:'Fight!',shop:'Shop',shopTitle:'Shop',shopIntro:'Win a battle to earn 1 coin. Answer the closing question right the first time to earn 1 more. Coins buy new looks for the field. They never make fighters stronger, so every match stays fair.',use:'Use',inUse:'In use',shield:'Shield',upgrade:'Upgrade',coinWin:'+1 win',coinMath:'+1 first try',themes:{meadow:'Meadow',snow:'Snow field',night:'Night field',candy:'Candy field',sand:'Sand field'},guideStars:'Power stars: every battle each captain gets 3 stars, always the same for both, so the match is fair. While you pick, a Shield costs 1 star and that group needs twice as many hits. An Upgrade costs 2 stars: the group turns into its star form (a Scout Chicken becomes a Zombie Chicken), needs twice as many hits and hits harder. One boost per group.',guideCoins:'Coins: win a battle for 1 coin, and answer the closing question right the first time for 1 more. Coins buy new looks for the field in the Shop.',qTitle:'Solve it to go on. First try right earns a coin.',qScore:'Your wins times your rival\'s wins',qStars:'Each of your {n} {unit} finds {k} star pieces. How many star pieces in all?',qSent:'You sent groups of {a}, {b} and {c} fighters. How many fighters in all?',qPop:'The winning team sent {a} fighters and {b} are still standing. How many were knocked out?',qAddHint:'Hint: {x} + {y} = {s}. Now add {z}.',qSubHint:'Hint: start at {x} and count up to {y}.',qRight:'Correct!',qWrong:'Not yet. Try again.',qOk:'OK',qDel:'Erase',qZero:'Hint: any number times 0 is 0.',qOne:'Hint: any number times 1 stays the same.',qCount:'Hint: count by {n}s: {seq}',qSplit:'Hint: {x} × {s} = {p} and {y} × {s} = {q}. Add them together.',qTens:'Hint: work out {k} × {s}, then put a 0 at the end.',qAnswer:'The answer is {n}. Type it in.',ties:'Ties {n}',vsCpu:'Computer',speed:'Speed',giveUp:'Give up',sure:'Sure?',youGave:'You gave up',rivalGave:'Your rival gave up',rage:'Sudden death! Hits count double',
+  pickN:'Pick {n} of 3',you:'You',rival:'Rival',fight:'Fight!',shop:'Shop',shopTitle:'Shop',shopIntro:'Win a battle to earn 1 coin. Answer the closing question right the first time to earn 1 more.',shieldName:'Shield pack',shieldDesc:'A shielded group needs twice as many hits. One pack is 3 shields, and you can use one per battle.',shieldHave:'You have {n}',upTitle:'Upgrades',upDesc:'An upgraded fighter needs twice as many hits. One upgraded group arrives per battle.',owned:'Owned',shield:'Shield',coinWin:'+1 win',coinMath:'+1 first try',guideCoins:'Coins: win a battle for 1 coin, and answer the closing question right the first time for 1 more. In the Shop, coins buy shields and upgrades. A shielded or upgraded group needs twice as many hits, and each can be used once per battle.',qTitle:'Solve it to go on. First try right earns a coin.',qScore:'Your wins times your rival\'s wins',qStars:'Each of your {n} {unit} finds {k} star pieces. How many star pieces in all?',qSent:'You sent groups of {a}, {b} and {c} fighters. How many fighters in all?',qPop:'The winning team sent {a} fighters and {b} are still standing. How many were knocked out?',qAddHint:'Hint: {x} + {y} = {s}. Now add {z}.',qSubHint:'Hint: start at {x} and count up to {y}.',qRight:'Correct!',qWrong:'Not yet. Try again.',qOk:'OK',qDel:'Erase',qZero:'Hint: any number times 0 is 0.',qOne:'Hint: any number times 1 stays the same.',qCount:'Hint: count by {n}s: {seq}',qSplit:'Hint: {x} × {s} = {p} and {y} × {s} = {q}. Add them together.',qTens:'Hint: work out {k} × {s}, then put a 0 at the end.',qAnswer:'The answer is {n}. Type it in.',ties:'Ties {n}',vsCpu:'Computer',speed:'Speed',giveUp:'Give up',sure:'Sure?',youGave:'You gave up',rivalGave:'Your rival gave up',rage:'Sudden death! Hits count double',
   youWin:'You win!',youLose:'Your rival wins',tie:"It's a tie!",left:'{n} fighters still standing',leftOne:'1 fighter still standing',tieSub:'Everybody popped at the same time',
   lobbyHint:'Each player uses their own phone or computer. You cannot see the cards your rival chooses from.',
   create:'Create a room',orJoin:'Got a code from a friend?',join:'Join',roomCode:'Room code',
@@ -398,7 +390,7 @@ ko:{start:'시작',online:'온라인 대전',cpu:'컴퓨터와 대결',sound:'�
   guideIntro:'모든 전사는 둘에게 강하고 둘에게 약해요. 강한 상대를 때리면 피해가 1.5배예요. 고르는 카드에서 노란 테두리는 그 전사가 이미 상대 팀에 있다는 뜻이에요. 카드를 고른 다음 내 진영을 누르면 그 자리에서 시작해요.',
   perPick:'한 번에 {n}',wizName:'마법사 위스커',langOther:'English',
   turnYou:'내 차례예요. 전사를 골라요',turnPlace:'이제 내 진영을 눌러 자리를 정해요',placeHint:'여기를 눌러 놓아요',turnCpu:'상대가 고르는 중이에요',
-  pickN:'3번 중 {n}번째',you:'나',rival:'상대',fight:'싸워라!',shop:'상점',shopTitle:'상점',shopIntro:'전투에서 이기면 코인 1개, 마지막 문제를 한 번에 맞히면 1개를 더 받아요. 코인으로는 경기장 모습을 바꿀 수 있어요. 전사가 세지지는 않아서 언제나 공정해요.',use:'쓰기',inUse:'쓰는 중',shield:'방패',upgrade:'강화',coinWin:'승리 +1',coinMath:'한 번에 정답 +1',themes:{meadow:'풀밭',snow:'눈밭',night:'밤 경기장',candy:'사탕 경기장',sand:'모래 경기장'},guideStars:'힘의 별: 매 판 두 대장이 똑같이 별 3개를 받아요. 그래서 언제나 공정해요. 전사를 고를 때 방패는 별 1개이고, 그 묶음은 두 배로 맞아야 쓰러져요. 강화는 별 2개이고, 그 묶음이 별 모습으로 바뀌어요(정찰 닭은 좀비 닭). 두 배로 맞아야 쓰러지고 더 세게 때려요. 한 묶음에는 하나만 쓸 수 있어요.',guideCoins:'코인: 전투에서 이기면 1개, 마지막 문제를 한 번에 맞히면 1개를 더 받아요. 상점에서 코인으로 경기장 모습을 살 수 있어요.',qTitle:'맞혀야 넘어가요. 한 번에 맞히면 코인 1개!',qScore:'내가 이긴 횟수 곱하기 상대가 이긴 횟수',qStars:'{unit} {n}{cnt} 별 조각을 {k}개씩 찾았어요. 별 조각은 모두 몇 개일까요?',qSent:'전사를 {a}명, {b}명, {c}명 보냈어요. 모두 몇 명일까요?',qPop:'이긴 팀은 전사 {a}명이 나가서 {b}명이 남았어요. 몇 명이 쓰러졌을까요?',qAddHint:'힌트: {x} + {y} = {s}. 이제 {z} 더하기.',qSubHint:'힌트: {x}에서 시작해서 {y}까지 세어 올라가요.',qRight:'정답!',qWrong:'아직 아니에요. 다시 해 봐요.',qOk:'확인',qDel:'지우기',qZero:'힌트: 어떤 수에 0을 곱하면 0이에요.',qOne:'힌트: 어떤 수에 1을 곱하면 그대로예요.',qCount:'힌트: {n}씩 뛰어 세기: {seq}',qSplit:'힌트: {x} × {s} = {p}, {y} × {s} = {q}. 둘을 더해요.',qTens:'힌트: {k} × {s}를 구한 다음 끝에 0을 붙여요.',qAnswer:'정답은 {n}이에요. 그대로 눌러 보세요.',ties:'비김 {n}',vsCpu:'컴퓨터',speed:'속도',giveUp:'포기하기',sure:'정말요?',youGave:'포기했어요',rivalGave:'상대가 포기했어요',rage:'끝장 승부! 피해가 두 배',
+  pickN:'3번 중 {n}번째',you:'나',rival:'상대',fight:'싸워라!',shop:'상점',shopTitle:'상점',shopIntro:'전투에서 이기면 코인 1개, 마지막 문제를 한 번에 맞히면 1개를 더 받아요.',shieldName:'방패 묶음',shieldDesc:'방패를 씌운 전사들은 두 배로 맞아야 쓰러져요. 한 묶음에 방패 3개이고, 한 판에 하나만 쓸 수 있어요.',shieldHave:'가진 방패 {n}개',upTitle:'업그레이드',upDesc:'업그레이드한 전사는 두 배로 맞아야 쓰러져요. 한 판에 한 묶음만 업그레이드로 나와요.',owned:'보유 중',shield:'방패',coinWin:'승리 +1',coinMath:'한 번에 정답 +1',guideCoins:'코인: 전투에서 이기면 1개, 마지막 문제를 한 번에 맞히면 1개를 더 받아요. 상점에서 코인으로 방패와 업그레이드를 살 수 있어요. 방패를 씌우거나 업그레이드한 전사들은 두 배로 맞아야 쓰러지고, 한 판에 각각 한 번씩 쓸 수 있어요.',qTitle:'맞혀야 넘어가요. 한 번에 맞히면 코인 1개!',qScore:'내가 이긴 횟수 곱하기 상대가 이긴 횟수',qStars:'{unit} {n}{cnt} 별 조각을 {k}개씩 찾았어요. 별 조각은 모두 몇 개일까요?',qSent:'전사를 {a}명, {b}명, {c}명 보냈어요. 모두 몇 명일까요?',qPop:'이긴 팀은 전사 {a}명이 나가서 {b}명이 남았어요. 몇 명이 쓰러졌을까요?',qAddHint:'힌트: {x} + {y} = {s}. 이제 {z} 더하기.',qSubHint:'힌트: {x}에서 시작해서 {y}까지 세어 올라가요.',qRight:'정답!',qWrong:'아직 아니에요. 다시 해 봐요.',qOk:'확인',qDel:'지우기',qZero:'힌트: 어떤 수에 0을 곱하면 0이에요.',qOne:'힌트: 어떤 수에 1을 곱하면 그대로예요.',qCount:'힌트: {n}씩 뛰어 세기: {seq}',qSplit:'힌트: {x} × {s} = {p}, {y} × {s} = {q}. 둘을 더해요.',qTens:'힌트: {k} × {s}를 구한 다음 끝에 0을 붙여요.',qAnswer:'정답은 {n}이에요. 그대로 눌러 보세요.',ties:'비김 {n}',vsCpu:'컴퓨터',speed:'속도',giveUp:'포기하기',sure:'정말요?',youGave:'포기했어요',rivalGave:'상대가 포기했어요',rage:'끝장 승부! 피해가 두 배',
   youWin:'이겼어요!',youLose:'상대가 이겼어요',tie:'비겼어요!',left:'끝까지 남은 전사 {n}',tieSub:'모두 동시에 쓰러졌어요',
   lobbyHint:'각자 자기 폰이나 컴퓨터로 해요. 상대가 어떤 카드 중에서 고르는지는 보이지 않아요.',
   create:'방 만들기',orJoin:'친구에게 코드를 받았나요?',join:'들어가기',roomCode:'방 코드',
@@ -431,7 +423,7 @@ ko:{start:'시작',online:'온라인 대전',cpu:'컴퓨터와 대결',sound:'�
 };
 /* G.me: my team (0 blue, 1 red). G.plist: every pick so far, in order, as {team,type,n}. */
 const G={lang:'en',mode:'online',muted:false,speed:1,screen:'cover',guide:false,token:0,me:0,first:0,seed:1,turn:0,optTurn:-1,options:[],plist:[],
-  locked:false,counting:false,deadline:0,invite:null,lobby:null,meAgain:false,rivalAgain:false,rivalLeft:false,hostDone:null,notice:false,gave:null,rivalDone:false,counted:false,rivalPid:'cpu',sel:null,quiz:null,shop:false,boost:null,cpuPlan:[],coinLog:{win:false,math:false}};
+  locked:false,counting:false,deadline:0,invite:null,lobby:null,meAgain:false,rivalAgain:false,rivalLeft:false,hostDone:null,notice:false,gave:null,rivalDone:false,counted:false,rivalPid:'cpu',sel:null,quiz:null,shop:false,useShield:false,coinLog:{win:false,math:false}};
 const t=(k,v)=>{let s=TXT[G.lang][k]??k;if(v)for(const key in v)s=s.replace('{'+key+'}',v[key]);return s};
 const uName=(type,n,up)=>{const u=TXT[G.lang][up?'upUnits':'units'][type];return G.lang==='ko'||n===1?u[0]:u[1]};
 const uCount=type=>{const[a,b]=UNITS[type].n,u=TXT[G.lang].units[type];return(a===b?a:a+'–'+b)+(G.lang==='ko'?u[1]:'')};
@@ -480,44 +472,38 @@ function drawScore(){
   $('resScore').innerHTML=`<span>${t('you')}</span><b class="${me}">${r.w}</b><span>:</span><b class="${foe}">${r.l}</b><span>${G.mode==='cpu'?t('vsCpu'):t('rival')}</span>${r.t?`<small>${t('ties',{n:r.t})}</small>`:''}`;
 }
 
-/* ── Coins are kept on this device: 1 for a win, 1 for answering the closing question right the first time.
-   They buy looks for the field and nothing else. Strength comes from the power stars, which are the same for both captains every battle. ── */
-const THEME_COST=5;
-const THEMES={
-  meadow:{base:'#86dba6',stripe:'#79d09a',line:'rgba(255,255,255,.75)'},
-  snow:  {base:'#eef7ff',stripe:'#dcecfa',line:'rgba(110,150,200,.7)'},
-  night: {base:'#34437f',stripe:'#2d3a72',line:'rgba(255,255,255,.5)'},
-  candy: {base:'#ffd6e8',stripe:'#ffc4de',line:'rgba(255,255,255,.95)'},
-  sand:  {base:'#f3dba4',stripe:'#eccf8f',line:'rgba(255,255,255,.85)'}
-};
-const BANK={coins:0,themes:{meadow:1},theme:'meadow'};
+/* ── Coins, shields and upgrades, kept on this device.
+   Coins: 1 for a win, 1 for answering the closing question right the first time.
+   A shield (one per battle) or an upgraded form (one group per battle) means twice as many hits are needed. ── */
+const SHIELD_PACK={cost:2,n:3},UP_COST=5;
+const UPTINT={chicken:'#4fb82e',knight:'#ffb400',bomb:'#ff2d2d',bee:'#a24dff',guardian:'#35cfe6',dragon:'#ffe23a',healer:'#ffffff',mage:'#4257ff',archer:'#ff5a1f'};
+const BANK={coins:0,shields:0,up:{}};
 try{const b=JSON.parse(localStorage.getItem('battlepop-bank')||'null');
-  if(b&&typeof b==='object'){
-    BANK.coins=Math.max(0,b.coins|0);
-    // shields and upgrades used to be bought with coins; give those coins back
-    if(b.up&&typeof b.up==='object')BANK.coins+=5*Object.keys(b.up).filter(k=>UNITS[k]&&b.up[k]).length;
-    if(b.shields>0)BANK.coins+=Math.round((b.shields|0)*2/3);
-    if(b.themes&&typeof b.themes==='object')for(const k in THEMES)if(b.themes[k])BANK.themes[k]=1;
-    if(THEMES[b.theme]&&BANK.themes[b.theme])BANK.theme=b.theme;
-  }}catch(e){}
+  if(b&&typeof b==='object'){BANK.coins=Math.max(0,b.coins|0);BANK.shields=Math.max(0,b.shields|0);if(b.up&&typeof b.up==='object')for(const k of ORDER)if(b.up[k])BANK.up[k]=1;
+    if(b.themes&&typeof b.themes==='object')BANK.coins+=5*Object.keys(b.themes).filter(k=>k!=='meadow'&&b.themes[k]).length}}catch(e){}
 function saveBank(){try{localStorage.setItem('battlepop-bank',JSON.stringify(BANK))}catch(e){}drawCoins()}
 function drawCoins(){
   $('coinChip').textContent=t('shop')+' '+BANK.coins;$('shopCoins').textContent=BANK.coins;
   const el=$('resCoins'),gain=[G.coinLog.win&&t('coinWin'),G.coinLog.math&&t('coinMath')].filter(Boolean).join(', ');
-  el.innerHTML=`${ICON.coin}<b>${BANK.coins}</b>${gain?`<span>${gain}</span>`:''}`;el.setAttribute('aria-label',t('shop')+' '+BANK.coins);
+  el.innerHTML=`${ICON.coin}<b>${BANK.coins}</b>${gain?`<span>${gain}</span>`:''}`;
 }
-// Power stars left for a team in this battle (a shield costs 1, an upgrade 2)
-const starsLeft=team=>STARS-G.plist.reduce((n,p)=>n+(p.team===team?(p.s?COST.s:0)+(p.u?COST.u:0):0),0);
+const upFree=team=>!G.plist.some(p=>p.team===team&&p.u);          // the one upgraded group of this battle is still unused
+const shieldFree=team=>!G.plist.some(p=>p.team===team&&p.s);
+const myUp=type=>!!BANK.up[type]&&upFree(G.me);
 function drawShop(){
-  $('shopList').innerHTML=`<p class="g-intro">${t('shopIntro')}</p>`+Object.keys(THEMES).map(k=>{
-    const th=THEMES[k],own=BANK.themes[k],on=BANK.theme===k;
-    return`<div class="s-row"><span class="swatch" style="background:repeating-linear-gradient(180deg,${th.base} 0 9px,${th.stripe} 9px 18px)"></span>
-      <div><h3 class="disp">${TXT[G.lang].themes[k]}</h3></div>
-      ${on?`<span class="own">${t('inUse')}</span>`:own?`<button class="btn" data-use="${k}">${t('use')}</button>`:`<button class="btn go" data-buy="${k}"${BANK.coins>=THEME_COST?'':' disabled'} aria-label="${THEME_COST}">${ICON.coin}<span>${THEME_COST}</span></button>`}</div>`}).join('');
-  $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.buy;
-    if(!THEMES[k]||BANK.themes[k]||BANK.coins<THEME_COST)return;BANK.coins-=THEME_COST;BANK.themes[k]=1;BANK.theme=k;sfx.join();saveBank();drawShop()}));
-  $('shopList').querySelectorAll('[data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;
-    if(!BANK.themes[k])return;BANK.theme=k;sfx.tap();saveBank();drawShop()}));
+  const coinBtn=(id,cost,ok)=>`<button class="btn go" data-buy="${id}"${ok?'':' disabled'} aria-label="${cost}">${ICON.coin}<span>${cost}</span></button>`;
+  $('shopList').innerHTML=`<p class="g-intro">${t('shopIntro')}</p>
+    <div class="s-row"><span class="pic shield">${ICON.shield}</span><div><h3 class="disp">${t('shieldName')}<small>${t('shieldHave',{n:BANK.shields})}</small></h3><p>${t('shieldDesc')}</p></div>${coinBtn('shield',SHIELD_PACK.cost,BANK.coins>=SHIELD_PACK.cost)}</div>
+    <h3 class="s-head disp">${t('upTitle')}</h3><p>${t('upDesc')}</p>`+ORDER.map(type=>`<div class="s-row"><span class="pic"><img src="${iconFile(type,0)}" alt=""><i class="star-badge">★</i></span>
+      <div><h3 class="disp">${TXT[G.lang].upUnits[type][0]}<small>${TXT[G.lang].units[type][0]}</small></h3></div>
+      ${BANK.up[type]?`<span class="own">${t('owned')}</span>`:coinBtn(type,UP_COST,BANK.coins>=UP_COST)}</div>`).join('');
+  $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.buy)));
+}
+function buy(id){
+  if(id==='shield'){if(BANK.coins<SHIELD_PACK.cost)return;BANK.coins-=SHIELD_PACK.cost;BANK.shields+=SHIELD_PACK.n}
+  else if(UNITS[id]&&!BANK.up[id]){if(BANK.coins<UP_COST)return;BANK.coins-=UP_COST;BANK.up[id]=1}
+  else return;
+  sfx.join();saveBank();drawShop();
 }
 function openShop(){sfx.tap();G.shop=true;drawShop();$('shop').classList.add('on');$('shopList').scrollTop=0;$('shopClose').focus({preventScroll:true})}
 function closeShop(){G.shop=false;$('shop').classList.remove('on')}
@@ -561,8 +547,6 @@ function music(mode){
 
 /* ── Pictures: each fighter gets a team-colored outline; the red team faces the other way ── */
 const IMG={},SPR={},SPRU={};
-// color washed over a fighter's picture for its star form (the Zombie Chicken is green)
-const UPTINT={chicken:'#4fb82e',knight:'#ffb400',bomb:'#ff2d2d',bee:'#a24dff',guardian:'#35cfe6',dragon:'#ffe23a',healer:'#ffffff',mage:'#4257ff',archer:'#ff5a1f'};
 function recolor(img,color){
   const cv=document.createElement('canvas');cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;const c=cv.getContext('2d');
   c.drawImage(img,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=.45;c.fillStyle=color;c.fillRect(0,0,cv.width,cv.height);return cv;
@@ -605,12 +589,12 @@ function drawUnit(c,a,x,y,r,tm){
   }
 }
 function drawField(c,flip){
-  const{w,h}=FIELD,red='#f4a9a4',blue='#8fc2f5',th=THEMES[BANK.theme]||THEMES.meadow;
+  const{w,h}=FIELD,red='#f4a9a4',blue='#8fc2f5';
   c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
-  c.fillStyle=th.base;c.fillRect(0,0,w,h);
-  c.fillStyle=th.stripe;for(let y=0;y<h;y+=80)c.fillRect(0,y,w,40);
+  c.fillStyle='#86dba6';c.fillRect(0,0,w,h);
+  c.fillStyle='#79d09a';for(let y=0;y<h;y+=80)c.fillRect(0,y,w,40);
   c.fillStyle=flip?blue:red;c.fillRect(0,0,w,34);c.fillStyle=flip?red:blue;c.fillRect(0,h-34,w,34);
-  c.strokeStyle=th.line;c.lineWidth=3;c.setLineDash([10,9]);c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.setLineDash([]);
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([10,9]);c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.setLineDash([]);
   c.beginPath();c.arc(w/2,h/2,34,0,TAU);c.stroke();
   c.restore();
 }
@@ -717,7 +701,7 @@ function drawGuide(){
       <p>${u[2]}</p>
       <div class="g-vs up"><em>${t('beats')}</em>${beatsOf(type).map(x=>chipHTML(x,type,x)).join('')}</div>
       <div class="g-vs dn"><em>${t('loses')}</em>${losesOf(type).map(x=>chipHTML(x,x,type)).join('')}</div>
-      ${note?`<div class="g-note">${note}</div>`:''}</div>`}).join('')+`<p class="g-intro" style="margin-top:16px">${t('guideStars')}</p><p class="g-intro">${t('guideCoins')}</p>`;
+      ${note?`<div class="g-note">${note}</div>`:''}</div>`}).join('')+`<p class="g-intro" style="margin-top:16px">${t('guideCoins')}</p>`;
 }
 function openGuide(){sfx.tap();G.guide=true;$('guide').classList.add('on');$('guideList').scrollTop=0;$('guideClose').focus({preventScroll:true})}
 function closeGuide(){G.guide=false;$('guide').classList.remove('on');last=performance.now()}
@@ -834,8 +818,8 @@ function takePicks(list){
     if(!p||p.team!==teamOfTurn(i)||p.team===G.me||!UNITS[p.type])break;
     const q={team:p.team,type:p.type,n:Math.max(1,Math.min(UNITS[p.type].n[1],p.n|0))};
     if(Number.isFinite(p.x)&&Number.isFinite(p.y)){q.x=Math.max(0,Math.min(FIELD.w,Math.round(p.x)));q.y=Math.max(0,Math.min(FIELD.h,Math.round(p.y)))}
-    const left=starsLeft(p.team);
-    if(p.u&&left>=COST.u)q.u=1;else if(p.s&&left>=COST.s)q.s=1;
+    if(p.u&&upFree(p.team))q.u=1;
+    if(p.s&&shieldFree(p.team))q.s=1;
     place(q);
   }
 }
@@ -903,16 +887,10 @@ async function joinRoom(code){
 }
 
 /* ── Draft ── */
-function startCpu(){
-  G.me=0;G.first=0;G.rivalPid='cpu';G.seed=newSeed();
-  // the computer spends its three stars too: three shields, or one upgrade and one shield
-  if(Math.random()<.5)G.cpuPlan=['s','s','s'];
-  else{const i=Math.random()*3|0,j=(i+1+(Math.random()*2|0))%3;G.cpuPlan=[null,null,null];G.cpuPlan[i]='u';G.cpuPlan[j]='s'}
-  beginMatch();
-}
+function startCpu(){G.me=0;G.first=0;G.rivalPid='cpu';G.seed=newSeed();beginMatch()}
 function beginMatch(){
   G.token++;G.turn=0;G.plist=[];G.optTurn=-1;G.locked=false;G.counting=false;G.deadline=0;setSel(null);
-  G.meAgain=G.rivalAgain=G.rivalLeft=G.notice=G.rivalDone=false;G.hostDone=G.gave=null;G.counted=false;G.quiz=null;G.boost=null;G.coinLog={win:false,math:false};resultShown=false;
+  G.meAgain=G.rivalAgain=G.rivalLeft=G.notice=G.rivalDone=false;G.hostDone=G.gave=null;G.counted=false;G.quiz=null;G.useShield=false;G.coinLog={win:false,math:false};resultShown=false;
   S=buildMatch(G.seed,[],false);V.fx=[];V.shake=0;V.flip=G.me===1;startTotals=null;
   $('result').classList.remove('on');$('count').classList.remove('on');
   show('game');applyText();hud();nextTurn();
@@ -922,8 +900,7 @@ function nextTurn(){
   if(G.turn>=6){if(!G.counting){G.counting=true;countdown()}return}
   const team=teamOfTurn(G.turn),mine=team===G.me;
   if(G.optTurn!==G.turn&&(mine||G.mode==='cpu')){
-    G.optTurn=G.turn;G.options=makeOptions();G.locked=!mine;G.sel=null;
-    G.boost=mine&&starsLeft(G.me)>=COST.s?'s':null;   // a shield is switched on by default, so no star is forgotten
+    G.optTurn=G.turn;G.options=makeOptions();G.locked=!mine;G.sel=null;G.useShield=false;
     G.deadline=mine&&G.mode==='online'?performance.now()+25000:0;
     if(!mine){
       const tok=G.token;
@@ -934,9 +911,11 @@ function nextTurn(){
   }
   drawPanel();
 }
+// The computer gets the same gear as the player: upgraded forms the player owns, and a shield once the player has used one
 function cpuPick(o){
-  const p={team:1,type:o.type,n:o.n},b=G.cpuPlan[picksOf(1).length];
-  if(b==='u'&&starsLeft(1)>=COST.u)p.u=1;else if(b==='s'&&starsLeft(1)>=COST.s)p.s=1;
+  const p={team:1,type:o.type,n:o.n};
+  if(BANK.up[o.type]&&upFree(1))p.u=1;
+  if(!shieldFree(0)&&shieldFree(1))p.s=1;
   return p;
 }
 function cpuChoice(opts){
@@ -954,39 +933,23 @@ function drawPips(){
   });
 }
 function drawPanel(){
-  const team=teamOfTurn(G.turn),foe=team^1,mine=team===G.me,hidden=!mine&&G.mode==='online',left=starsLeft(team);
+  const team=teamOfTurn(G.turn),foe=team^1,mine=team===G.me,hidden=!mine&&G.mode==='online';
   const here=picksOf(foe).map(p=>p.type);
   const mini=x=>`<img src="${sprFile(x,foe)}" alt="${TXT[G.lang].units[x][0]}" title="${TXT[G.lang].units[x][0]}"${here.includes(x)?' class="here"':''}>`;
-  const bst=(b,icon,label)=>`<button class="bst" data-b="${b}" aria-pressed="${G.boost===b}"${left>=COST[b]?'':' disabled'}>${icon}<span>${label}</span><i>★${COST[b]}</i></button>`;
   const p=$('panel');
-  p.innerHTML=`<div class="turn t${team}"><span>${t(!mine?'turnCpu':G.sel===null?'turnYou':'turnPlace')}</span><small>${t('pickN',{n:Math.min(3,picksOf(team).length+1)})}</small>${mine&&G.deadline?'<i class="tm" id="tm"></i>':''}</div>
-    <div class="boost"><span class="stars" aria-label="★ ${left}">${'★'.repeat(left)+'☆'.repeat(STARS-left)}</span>${mine?bst('s',ICON.shield,t('shield'))+bst('u',ICON.up,t('upgrade')):`<span class="who">${sideName(team)}</span>`}</div>
-    <div class="cards t${team}${mine?'':' wait'}"></div>`;
-  const row=p.lastChild;
-  p.querySelectorAll('.bst').forEach(b=>b.addEventListener('click',()=>{
-    if(!myTurn())return;G.boost=G.boost===b.dataset.b?null:b.dataset.b;sfx.tap();syncPick()}));
-  if(hidden){for(let i=0;i<3;i++){const d=document.createElement('div');d.className='card back';d.textContent='?';d.setAttribute('aria-hidden','true');row.append(d)}fit();return}
+  p.innerHTML=`<div class="turn t${team}"><span>${t(!mine?'turnCpu':G.sel===null?'turnYou':'turnPlace')}</span>${mine&&BANK.shields>0&&shieldFree(G.me)?`<button class="sh-btn" id="shBtn" aria-pressed="${G.useShield}">${ICON.shield}<span>${t('shield')} ×${BANK.shields}</span></button>`:`<small>${t('pickN',{n:Math.min(3,picksOf(team).length+1)})}</small>`}${mine&&G.deadline?'<i class="tm" id="tm"></i>':''}</div><div class="cards t${team}${mine?'':' wait'}"></div>`;
+  const row=p.lastChild,shb=$('shBtn');
+  if(shb)shb.addEventListener('click',()=>{if(!myTurn())return;G.useShield=!G.useShield;shb.setAttribute('aria-pressed',G.useShield);sfx.tap()});
+  if(hidden){for(let i=0;i<3;i++){const d=document.createElement('div');d.className='card back';d.textContent='?';d.setAttribute('aria-hidden','true');row.append(d)}return}
   G.options.forEach((o,i)=>{
-    const b=document.createElement('button');b.className='card';b.disabled=!mine;
-    b.innerHTML=`<span class="pic"><img src="${iconFile(o.type,team)}" alt=""><i class="star-badge" hidden>★</i><i class="qty">×${o.n}</i></span><b></b>
+    const b=document.createElement('button');b.className='card'+(mine&&G.sel===i?' sel':'');b.disabled=!mine;
+    const up=!!BANK.up[o.type]&&upFree(team);   // in a game against the computer its cards show the same upgrades
+    b.setAttribute('aria-label',`${o.n} ${uName(o.type,o.n,up)}`);
+    b.innerHTML=`<span class="pic"><img src="${iconFile(o.type,team)}" alt="">${up?'<i class="star-badge">★</i>':''}<i class="qty">×${o.n}</i></span><b>${uName(o.type,o.n,up)}</b>
       <span class="vs up"><em>${t('cBeats')}</em>${STRONG[o.type].map(mini).join('')}</span>
       <span class="vs dn"><em>${t('cLoses')}</em>${WEAK[o.type].map(mini).join('')}</span>`;
     b.addEventListener('click',()=>choose(i));row.append(b);
   });
-  syncPick();fit();
-}
-// Show which card is chosen and which boost is on; the chosen card wears the star form while Upgrade is on
-function syncPick(){
-  const mine=teamOfTurn(G.turn)===G.me;
-  document.querySelectorAll('#panel .bst').forEach(b=>b.setAttribute('aria-pressed',G.boost===b.dataset.b));
-  document.querySelectorAll('#panel .card:not(.back)').forEach((c,i)=>{
-    const o=G.options[i];if(!o)return;
-    const sel=mine&&G.sel===i,up=sel&&G.boost==='u';
-    c.classList.toggle('sel',sel);
-    c.querySelector('b').textContent=uName(o.type,o.n,up);c.querySelector('.star-badge').hidden=!up;
-    c.setAttribute('aria-label',`${o.n} ${uName(o.type,o.n,up)}`);
-  });
-  const lab=document.querySelector('#panel .turn span');if(lab&&mine)lab.textContent=t(G.sel===null?'turnYou':'turnPlace');
 }
 const myTurn=()=>!G.locked&&!G.guide&&!G.notice&&S.phase==='draft'&&G.turn<6&&teamOfTurn(G.turn)===G.me&&G.optTurn===G.turn;
 function setSel(i){G.sel=i;V.zone=i!==null;field.classList.toggle('aim',i!==null)}
@@ -995,15 +958,17 @@ function setSel(i){G.sel=i;V.zone=i!==null;field.classList.toggle('aim',i!==null
 function choose(i){
   if(!myTurn())return;
   if(G.sel===i){drop(null);return}
-  sfx.tap();setSel(i);syncPick();
+  sfx.tap();setSel(i);
+  document.querySelectorAll('#panel .card').forEach((c,n)=>c.classList.toggle('sel',n===i));
+  const lab=document.querySelector('#panel .turn span');if(lab)lab.textContent=t('turnPlace');
 }
 function drop(pos){
   if(!myTurn()||G.sel===null)return;
   G.locked=true;const i=G.sel,o=G.options[i],p={team:G.me,type:o.type,n:o.n};
   if(pos){p.x=Math.round(pos.x);p.y=Math.round(pos.y)}
-  const left=starsLeft(G.me);
-  if(G.boost==='u'&&left>=COST.u)p.u=1;else if(G.boost==='s'&&left>=COST.s)p.s=1;
-  G.boost=null;
+  if(myUp(o.type))p.u=1;
+  if(G.useShield&&BANK.shields>0&&shieldFree(G.me)){p.s=1;BANK.shields--;saveBank()}
+  G.useShield=false;
   place(p,i);
   if(G.mode==='online')netSend({k:'pick',round:NET.round,picks:G.plist});
 }
@@ -1052,7 +1017,7 @@ function drawBars(rebuild){
       <div class="bar ${TEAM[foe].cls}"><span>${sideName(foe)}</span><div class="track"><div class="fill"></div></div><span class="n"></span></div>
       <div class="bar ${TEAM[G.me].cls}"><span>${sideName(G.me)}</span><div class="track"><div class="fill"></div></div><span class="n"></span></div></div>
       <button class="speed" id="speedBtn" aria-label="${t('speed')} ×${G.speed}">${ICON.ff}<b>×${G.speed}</b><small>${t('speed')}</small></button></div>`;
-    barsEl=[p.querySelector('.bar.b'),p.querySelector('.bar.r')];fit();
+    barsEl=[p.querySelector('.bar.b'),p.querySelector('.bar.r')];
     // each device may watch at its own speed: the battle itself is the same at any speed
     $('speedBtn').addEventListener('click',()=>{G.speed=G.speed%3+1;sfx.tap();save();
       const b=$('speedBtn');b.querySelector('b').textContent='×'+G.speed;b.setAttribute('aria-label',t('speed')+' ×'+G.speed)});
@@ -1258,7 +1223,6 @@ document.querySelectorAll('.guideBtn').forEach(b=>b.addEventListener('click',ope
 $('guideClose').addEventListener('click',()=>{sfx.tap();closeGuide()});
 $('shopBtn').addEventListener('click',openShop);
 $('shopClose').addEventListener('click',()=>{sfx.tap();closeShop()});
-$('resCoins').addEventListener('click',openShop);
 $('skipBtn').addEventListener('click',()=>{sfx.tap();afterStory()});
 $('nextBtn').addEventListener('click',storyNext);
 $('bubble').addEventListener('click',storyNext);
@@ -1271,7 +1235,7 @@ addEventListener('pointerdown',()=>{if(!MUS.mode)music('calm')});
 document.addEventListener('visibilitychange',()=>{if(MUS.mode)music(MUS.mode)});
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
-  if(quizLocked()&&!G.guide&&!G.shop){
+  if(quizLocked()&&!G.guide){
     if(/^[0-9]$/.test(e.key)){quizKey(e.key);e.preventDefault();return}
     if(e.key==='Backspace'){quizKey('del');e.preventDefault();return}
     if(e.key==='Enter'){quizKey('ok');e.preventDefault();return}
