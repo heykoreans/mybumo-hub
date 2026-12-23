@@ -132,16 +132,16 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <style>
 #game{background:var(--night)}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 8px;color:var(--cream)}
-.hud .chip{background:rgba(255,247,227,.12);min-height:38px;padding:0 9px;font-size:13px;gap:5px}
+.hud .chip{background:rgba(255,247,227,.12);min-height:38px;padding:0 8px;font-size:12.5px;gap:4px}
 .hud .right{display:flex;gap:4px}
 .hud #giveBtn{background:var(--cream);color:var(--ink)}
 .hud [hidden],.result-card [hidden]{display:none!important}
-.tally{display:flex;align-items:center;gap:6px}
+.tally{display:flex;align-items:center;gap:4px;min-width:0}
 .tally .side{display:flex;gap:3px}
-.tally .pip{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.45}
+.tally .pip{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;opacity:.45}
 .tally .pip.on{background:currentColor;opacity:1}
 .tally .b{color:#8db6ff}.tally .r{color:#ff97a2}
-.tally b{font-weight:400;font-size:16px;white-space:nowrap}
+.tally b{font-weight:400;font-size:15px;white-space:nowrap}
 #panel{height:212px;padding:0 8px 8px;display:flex;flex-direction:column;gap:7px}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:4px 12px;border-radius:12px;color:#fff;font-family:"Lilita One",Jua,sans-serif;font-size:16px;line-height:1.15}
 .turn small{font:800 12px Nunito,Jua,sans-serif;opacity:.9;white-space:nowrap}
@@ -479,7 +479,8 @@ const SHIELD_PACK={cost:2,n:3},UP_COST=5;
 const UPTINT={chicken:'#4fb82e',knight:'#ffb400',bomb:'#ff2d2d',bee:'#a24dff',guardian:'#35cfe6',dragon:'#ffe23a',healer:'#ffffff',mage:'#4257ff',archer:'#ff5a1f'};
 const BANK={coins:0,shields:0,up:{}};
 try{const b=JSON.parse(localStorage.getItem('battlepop-bank')||'null');
-  if(b&&typeof b==='object'){BANK.coins=Math.max(0,b.coins|0);BANK.shields=Math.max(0,b.shields|0);if(b.up&&typeof b.up==='object')for(const k of ORDER)if(b.up[k])BANK.up[k]=1}}catch(e){}
+  if(b&&typeof b==='object'){BANK.coins=Math.max(0,b.coins|0);BANK.shields=Math.max(0,b.shields|0);if(b.up&&typeof b.up==='object')for(const k of ORDER)if(b.up[k])BANK.up[k]=1;
+    if(b.themes&&typeof b.themes==='object')BANK.coins+=5*Object.keys(b.themes).filter(k=>k!=='meadow'&&b.themes[k]).length}}catch(e){}
 function saveBank(){try{localStorage.setItem('battlepop-bank',JSON.stringify(BANK))}catch(e){}drawCoins()}
 function drawCoins(){
   $('coinChip').textContent=t('shop')+' '+BANK.coins;$('shopCoins').textContent=BANK.coins;
