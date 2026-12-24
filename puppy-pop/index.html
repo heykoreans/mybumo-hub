@@ -46,9 +46,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* puppy stage */
 .stage{position:relative;background:linear-gradient(180deg,#fffdf8,#fff1dd);border:3px solid #fff;border-radius:28px;box-shadow:0 8px 0 rgba(180,120,60,.12),0 14px 30px rgba(180,120,60,.15);padding:14px 14px 12px;text-align:center}
 .dogwrap{position:relative;width:min(62vw,230px);margin:0 auto;cursor:pointer}
-.dogwrap svg{display:block;width:100%;height:auto;animation:bob 2.6s ease-in-out infinite}
+.dogwrap svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 92%;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.018,.984)}}
+.dogwrap.petting svg{animation:squish .42s ease-in-out infinite}
+@keyframes squish{0%,100%{transform:rotate(var(--tilt,0deg)) scale(1,1)}50%{transform:rotate(var(--tilt,0deg)) scale(1.05,.94)}}
+.dogwrap.boop svg{animation:boop .32s ease}
+@keyframes boop{40%{transform:rotate(var(--tilt,0deg)) scale(1.1,.87)}75%{transform:rotate(var(--tilt,0deg)) scale(.96,1.06)}}
+.dogwrap.loved svg{animation:loved 1s ease}
+@keyframes loved{25%{transform:translateY(-34px) rotate(-10deg) scale(1.06)}50%{transform:translateY(0) scale(1.1,.88)}72%{transform:translateY(-14px) rotate(8deg)}100%{transform:none}}
+.blush{opacity:0;transition:opacity .35s}
+.dogwrap.petting .blush,.dogwrap.loved .blush{opacity:1}
+.spark{animation:twk .9s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.25}to{opacity:1}}
+.tear{animation:tear 1.8s ease-in infinite}
+@keyframes tear{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+#homeDog{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pheart{position:absolute;font-size:22px;pointer-events:none;z-index:3;animation:ph 1.1s ease-out forwards}
+@keyframes ph{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}100%{transform:translate(calc(-50% + var(--dx)),-330%) scale(.85);opacity:0}}
+.lovebox{position:relative;height:0}
+.love{position:absolute;left:50%;top:-30px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #ffd0de;border-radius:999px;padding:3px 10px 3px 6px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;font-size:14px}
+.love.show{opacity:1}
+.love i{display:block;width:96px;height:10px;border-radius:9px;background:#ffe3ec;overflow:hidden}
+.love b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9cbc,#ff4d88);border-radius:9px;transition:width .15s}
 .dogwrap.hop svg{animation:hop .55s ease}
-.dogwrap.sad svg{animation:none;filter:saturate(.85)}
+.dogwrap.sad svg{animation:sadb 3.4s ease-in-out infinite;filter:saturate(.8)}
+@keyframes sadb{50%{transform:scale(1.01,.97)}}
 @keyframes bob{50%{transform:translateY(3px)}}
 @keyframes hop{30%{transform:translateY(-22px) scale(1.03,.97)}60%{transform:translateY(0) scale(1.05,.95)}}
 .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag .45s ease-in-out infinite alternate}
@@ -218,6 +240,7 @@ input.txt{width:100%;font:inherit;font-size:20px;font-weight:800;padding:12px 14
   <div class="stage">
     <div class="bubble" id="homeBubble"></div>
     <div class="dogwrap" id="homeDog"></div>
+    <div class="lovebox"><div class="love" id="love"><span>💗</span><i><b id="loveFill"></b></i></div></div>
     <div class="dogname" id="homeName"></div>
     <div class="tricks" id="tricks"></div>
     <div class="meters">
@@ -434,12 +457,27 @@ function tone(f,d,type,vol,when){
     o.connect(g);g.connect(MASTER);o.start(t0);o.stop(t0+d+.03);
   }catch(e){}
 }
+function voice(fs,dur,type,vol,when,lp,vib){
+  if(!save.vol)return;
+  try{
+    const A=audio(),t0=A.currentTime+(when||0),o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();
+    o.type=type;f.type='lowpass';f.frequency.value=lp||3200;
+    o.frequency.setValueAtTime(fs[0][1],t0);fs.slice(1).forEach(([tt,ff])=>o.frequency.exponentialRampToValueAtTime(ff,t0+tt));
+    if(vib){const l=A.createOscillator(),lg=A.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(t0);l.stop(t0+dur+.05);}
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.014);g.gain.setValueAtTime(vol,t0+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(f);f.connect(g);g.connect(MASTER);o.start(t0);o.stop(t0+dur+.06);
+  }catch(e){}
+}
+function yip1(p,w){voice([[0,600*p],[.035,1050*p],[.15,700*p]],.17,'triangle',.3,w,2600);voice([[0,1200*p],[.035,2100*p],[.15,1400*p]],.17,'sine',.07,w);}
 const sfx={
   tap:()=>tone(720,.06,'triangle',.1),
   ok:()=>{tone(784,.14,'triangle',.18);tone(1046,.24,'triangle',.18,.09);},
   bad:()=>{tone(262,.16,'square',.08);tone(196,.24,'square',.08,.12);},
   coin:()=>{tone(1318,.09,'square',.08);tone(1760,.18,'square',.08,.07);},
-  woof:()=>{tone(340,.1,'sawtooth',.15);tone(250,.15,'sawtooth',.15,.11);},
+  woof:()=>{yip1(1,0);yip1(1.12,.19);},
+  yip:()=>{const p=.95+Math.random()*.15;yip1(p,0);yip1(p*1.1,.19);},
+  squeak:()=>{const p=.9+Math.random()*.25;voice([[0,1150*p],[.07,1750*p],[.17,1450*p]],.19,'sine',.22,0,4000,[28,55]);},
+  giggle:()=>[1,1.12,1.26].forEach((p,i)=>voice([[0,1200*p],[.05,1700*p],[.1,1500*p]],.11,'sine',.18,i*.09,4000,[30,40])),
   win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.26,'triangle',.17,i*.11)),
   tick:()=>tone(1100,.05,'square',.08),
   combo:()=>[659,784,988,1318].forEach((f,i)=>tone(f,.13,'square',.09,i*.06)),
@@ -463,58 +501,55 @@ function accSVG(slot,id){
   };
   return a[id]||ACC2[id]||'';
 }
+const IMGBASE=location.protocol==='file:'?'img/':'/puppy-pop/img/';
+// eye centers, head top and mouth in sprite pixels (sprites are 420px tall)
+const DM={
+ golden:{w:401,e:[[140,137],[258,152]],top:22,m:[190,200]},
+ choco:{w:401,e:[[140,137],[258,152]],top:22,m:[190,200]},
+ snow:{w:380,e:[[145,180],[240,135]],top:22,m:[210,195]},
+ dalm:{w:387,e:[[135,137],[257,112]],top:10,m:[210,175]},
+ husky:{w:343,e:[[85,152],[195,165]],top:62,m:[138,220]},
+ coal:{w:324,e:[[98,185],[205,150]],top:50,m:[155,205]},
+ pug:{w:380,e:[[120,110],[263,135]],top:15,m:[185,180]},
+ shiba:{w:331,e:[[93,162],[193,158]],top:55,m:[150,210]},
+ cotton:{w:406,e:[[145,158],[248,175]],top:20,m:[190,210]}
+};
+const PRELOAD={};
+function preloadDogs(){Object.keys(DM).forEach(b=>{if(!PRELOAD[b]){const i=new Image();i.src=IMGBASE+b+'.webp';PRELOAD[b]=i;}});}
+function dogGeo(br){
+  const m=DM[br]||DM.golden,k=176/420,x0=100-m.w*k/2,y0=21,P=(x,y)=>[x0+x*k,y0+y*k];
+  const [lx,ly]=P(...m.e[0]),[rx,ry]=P(...m.e[1]);
+  const cx=(lx+rx)/2,cy=(ly+ry)/2,dE=Math.hypot(rx-lx,ry-ly),a=Math.atan2(ry-ly,rx-lx),deg=a*180/Math.PI;
+  const ca=Math.cos(a),sa=Math.sin(a),R=(x,y)=>[x*ca-y*sa,x*sa+y*ca];
+  const up=cy-P(0,m.top)[1],[tx,ty]=R(0,-up+6),[mx,my]=P(...m.m),[nx,ny]=R(0,27);
+  return {k,x0,y0,w:m.w*k,h:176,lx,ly,rx,ry,cx,cy,dE,deg,R,top:[cx+tx,cy+ty],neck:[mx+nx,my+ny]};
+}
 function dogSVG(d,mood){
-  const b=BREEDS[d.breed]||BREEDS.golden,st=stageOf(d.g||0);
-  const s=[.66,.78,.88,.97,1.04][st],hs=[1.2,1.13,1.06,1,1][st];
-  const line=b.line?` stroke="${b.line}" stroke-width="2.5"`:'';
-  const acc=d.acc||{};
-  const happy=mood==='joy',sad=mood==='sad';
-  const eyes=happy
-   ?'<path d="M75 84 q7 -9 14 0" stroke="#2a1d16" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M111 84 q7 -9 14 0" stroke="#2a1d16" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
-   :'<circle cx="82" cy="82" r="7" fill="#2a1d16"/><circle cx="118" cy="82" r="7" fill="#2a1d16"/><circle cx="84.5" cy="79.5" r="2.4" fill="#fff"/><circle cx="120.5" cy="79.5" r="2.4" fill="#fff"/>'
-     +(sad?'<path d="M72 73 l16 4 M128 73 l-16 4" stroke="#2a1d16" stroke-width="3" stroke-linecap="round"/>':'');
-  const mouth=sad
-   ?'<path d="M91 110 Q100 104 109 110" stroke="#2a1d16" stroke-width="3" fill="none" stroke-linecap="round"/>'
-   :'<path d="M90 104 Q95 110 100 104 Q105 110 110 104" stroke="#2a1d16" stroke-width="3" fill="none" stroke-linecap="round"/>'
-     +(happy||mood==='eat'?'<path d="M95 108 Q100 122 105 108 Z" fill="#ff7b9c"/>':'');
-  const ears=b.ears==='point'
-   ?`<path d="M60 60 L66 22 L90 46 Z" fill="${b.fur}"/><path d="M66 50 L69 32 L82 46 Z" fill="#ffc9d6"/><path d="M140 60 L134 22 L110 46 Z" fill="${b.fur}"/><path d="M134 50 L131 32 L118 46 Z" fill="#ffc9d6"/>`
-   :'';
-  const flop=b.ears==='flop'
-   ?`<ellipse cx="58" cy="80" rx="16" ry="32" transform="rotate(18 58 80)" fill="${b.dark}"/><ellipse cx="142" cy="80" rx="16" ry="32" transform="rotate(-18 142 80)" fill="${b.dark}"/>`
-   :'';
-  const spots=b.spots?'<circle cx="80" cy="140" r="7" fill="#2f2f35"/><circle cx="122" cy="130" r="5" fill="#2f2f35"/><circle cx="112" cy="160" r="6" fill="#2f2f35"/><circle cx="72" cy="160" r="4" fill="#2f2f35"/>':'';
-  const hspots=b.spots?'<circle cx="122" cy="58" r="6" fill="#2f2f35"/><circle cx="76" cy="62" r="4" fill="#2f2f35"/>':'';
-  const mask=b.mask?`<path d="M100 60 L84 72 Q72 92 78 112 Q100 128 122 112 Q128 92 116 72 Z" fill="${b.light}"/>`:'';
-  const sparkle=st>=4?'<text x="22" y="40" font-size="18">✨</text><text x="160" y="62" font-size="16">✨</text><text x="168" y="150" font-size="14">⭐</text>':'';
+  const br=DM[d.breed]?d.breed:'golden',G2=dogGeo(br),st=stageOf(d.g||0);
+  const s=[.78,.85,.91,.97,1.03][st],acc=d.acc||{},n=v=>v.toFixed(1);
+  const hk=G2.dE/36*.92,nk=G2.dE/36*.8,ek=G2.dE/36;
+  const hat=id=>id?`<g transform="translate(${n(G2.top[0])} ${n(G2.top[1])}) rotate(${n(G2.deg)}) scale(${n(hk)}) translate(-100 -40)">${accSVG('hat',id)}</g>`:'';
+  const eyes=id=>id?`<g transform="translate(${n(G2.cx)} ${n(G2.cy)}) rotate(${n(G2.deg)}) scale(${n(ek)} ${n(ek*.8)}) translate(-100 -82)">${accSVG('eyes',id)}</g>`:'';
+  const neck=id=>id?`<g transform="translate(${n(G2.neck[0])} ${n(G2.neck[1])}) rotate(${n(G2.deg*.5)}) scale(${n(nk)}) translate(-100 -124)">${accSVG('neck',id)}</g>`:'';
+  const back=id=>id?`<g transform="translate(100 ${n(21+G2.h*.74)}) scale(${n(nk*(id==='cape'?.9:1.1))}) translate(-100 -150)">${accSVG('back',id)}</g>`:'';
+  const ck=(ex,ey,sx)=>{const [ox,oy]=G2.R(sx*G2.dE*.16,G2.dE*.42);return [ex+ox,ey+oy];};
+  const [c1x,c1y]=ck(G2.lx,G2.ly,-1),[c2x,c2y]=ck(G2.rx,G2.ry,1),cr=G2.dE*.2;
+  const blush=`<g class="blush"><ellipse cx="${n(c1x)}" cy="${n(c1y)}" rx="${n(cr)}" ry="${n(cr*.7)}" fill="url(#bl)"/><ellipse cx="${n(c2x)}" cy="${n(c2y)}" rx="${n(cr)}" ry="${n(cr*.7)}" fill="url(#bl)"/></g>`;
+  const [tox,toy]=G2.R(-G2.dE*.06,G2.dE*.3);
+  const tear=mood==='sad'?`<path class="tear" d="M${n(G2.lx+tox)} ${n(G2.ly+toy)} q-4 7 0 9 q4 -2 0 -9z" fill="#74c0fc" stroke="#4dabf7" stroke-width="1"/>`:'';
+  const joy=mood==='joy'||mood==='eat'?`<g class="spark"><text x="${n(G2.top[0]-44)}" y="${n(G2.top[1]+14)}" font-size="15">✨</text><text x="${n(G2.top[0]+30)}" y="${n(G2.top[1]+4)}" font-size="12">✨</text></g>`:'';
+  const sparkle=st>=4?'<text x="14" y="40" font-size="18">✨</text><text x="166" y="62" font-size="16">✨</text><text x="170" y="150" font-size="14">⭐</text>':'';
   return `<svg viewBox="0 -14 200 224" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><radialGradient id="bl"><stop offset="0" stop-color="#ff7fa6" stop-opacity=".75"/><stop offset="1" stop-color="#ff7fa6" stop-opacity="0"/></radialGradient></defs>
   ${placeSVG(acc.place)}${sparkle}
-  <g transform="translate(100 196) scale(${s}) translate(-100 -196)">
-   <path class="tail" d="M146 150 Q170 140 168 116 Q166 106 172 102" stroke="${b.dark}" stroke-width="13" fill="none" stroke-linecap="round"/>
-   ${accSVG('back',acc.back)}
-   <ellipse cx="72" cy="182" rx="16" ry="11" fill="${b.light}"${line}/>
-   <ellipse cx="128" cy="182" rx="16" ry="11" fill="${b.light}"${line}/>
-   <ellipse cx="100" cy="148" rx="50" ry="40" fill="${b.fur}"${line}/>
-   <ellipse cx="100" cy="156" rx="28" ry="25" fill="${b.light}"/>
-   ${acc.back?accSVG('back',acc.back+'_f'):''}
-   ${spots}
-   <ellipse cx="85" cy="186" rx="13" ry="9" fill="${b.light}"${line}/>
-   <ellipse cx="115" cy="186" rx="13" ry="9" fill="${b.light}"${line}/>
-   <g transform="translate(100 126) scale(${hs}) translate(-100 -126)">
-    ${ears}
-    <circle cx="100" cy="84" r="46" fill="${b.fur}"${line}/>
-    ${mask}${hspots}
-    ${flop}
-    <ellipse cx="100" cy="102" rx="25" ry="18" fill="${b.muzzle||b.light}"/>
-    <circle cx="70" cy="98" r="7" fill="#ff8fa3" opacity=".45"/><circle cx="130" cy="98" r="7" fill="#ff8fa3" opacity=".45"/>
-    ${eyes}
-    <ellipse cx="100" cy="96" rx="8.5" ry="6.5" fill="#2a1d16"/><ellipse cx="97" cy="94" rx="2.5" ry="1.6" fill="#fff" opacity=".7"/>
-    ${mouth}
-    ${accSVG('eyes',acc.eyes)}
-    ${accSVG('hat',acc.hat)}
-   </g>
-   ${accSVG('neck',acc.neck)}
-  </g></svg>`;
+  <ellipse cx="100" cy="198" rx="${n(58*s)}" ry="${n(7*s)}" fill="#000" opacity=".08"/>
+  <g transform="translate(100 197) scale(${s}) translate(-100 -197)"><g class="pup">
+   ${back(acc.back)}
+   <image href="${IMGBASE+br}.webp" x="${n(G2.x0)}" y="${G2.y0}" width="${n(G2.w)}" height="176"/>
+   ${acc.back==='cape'?neck('cape_f'):''}
+   ${blush}${tear}
+   ${neck(acc.neck)}${eyes(acc.eyes)}${hat(acc.hat)}${joy}
+  </g></g></svg>`;
 }
 function drawDog(el,d,mood){el.innerHTML=dogSVG(d,mood);el.classList.toggle('sad',mood==='sad');}
 function hop(el){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('hop'),600);}
@@ -1304,10 +1339,10 @@ $('tricks').addEventListener('click',e=>{
 function doTrick(id){
   const el=$('homeDog'),stage=el.closest('.stage');
   drawDog(el,dog(),'joy');
-  if(id==='pet'){sfx.woof();hop(el);for(let i=0;i<6;i++){const h=document.createElement('span');h.className='heart';h.textContent=pick(['💖','💕','💗']);h.style.left=(32+Math.random()*34)+'%';h.style.animationDelay=(i*.12)+'s';stage.appendChild(h);setTimeout(()=>h.remove(),2000);}}
+  if(id==='pet'){sfx.giggle();setTimeout(sfx.yip,250);hop(el);el.classList.add('petting');setTimeout(()=>el.classList.remove('petting'),1200);for(let i=0;i<6;i++){const h=document.createElement('span');h.className='heart';h.textContent=pick(['💖','💕','💗']);h.style.left=(32+Math.random()*34)+'%';h.style.animationDelay=(i*.12)+'s';stage.appendChild(h);setTimeout(()=>h.remove(),2000);}}
   else if(id==='fetch'){const b=document.createElement('span');b.className='ball';b.textContent='🎾';stage.appendChild(b);tone(520,.1,'triangle',.14);setTimeout(()=>{hop(el);sfx.woof();},700);setTimeout(()=>b.remove(),1100);}
   else{const cls='t-'+id;el.classList.remove('t-spin','t-flip','t-dance','hop');void el.offsetWidth;el.classList.add(cls);sfx.combo();setTimeout(()=>el.classList.remove(cls),1300);}
-  $('homeBubble').textContent=pick(t('praise'));
+  $('homeBubble').textContent=id==='pet'?t('petHint'):pick(t('praise'));
   setTimeout(()=>drawDog(el,dog(),(dog().full||0)<25?'sad':'idle'),1300);
 }
 
@@ -1334,7 +1369,53 @@ $('goFeed').onclick=()=>{sfx.tap();openFeed();};
 $('goHouse').onclick=()=>{sfx.tap();houseTab='dogs';openHouse();};
 $('langBtn').onclick=()=>{save.lang=save.lang==='en'?'ko':'en';persist();paintHome();};
 $('soundBtn').onclick=()=>{save.vol=((save.vol||0)+2)%3;persist();paintText();sfx.ok();};
-$('homeDog').onclick=()=>{sfx.woof();hop($('homeDog'));const d=dog();drawDog($('homeDog'),d,(d.full||0)<25?'sad':'joy');$('homeBubble').textContent=idleLine();setTimeout(()=>drawDog($('homeDog'),dog(),(dog().full||0)<25?'sad':'idle'),900);};
+/* ---------- petting ---------- */
+Object.assign(T.en,{petStart:['Hehe! 😊','Ooh, that tickles!','More please!'],petLines:['Hehe~ 💕','That feels so good!','Tickle tickle! 🤭','I love you! 💗','More, more!','Wiggle wiggle~'],petLove:'I love you SO much! 💖',petBonus:'Love full! +3 coins (once a day) 💗',petHint:'Rub me with your finger! 👆💕'});
+Object.assign(T.ko,{petStart:['헤헤! 😊','어머, 간지러워요!','더 해 주세요!'],petLines:['헤헤~ 💕','기분 너무 좋아요!','간질간질! 🤭','사랑해요! 💗','더, 더!','꼬물꼬물~'],petLove:'정말 정말 사랑해요! 💖',petBonus:'사랑 가득! +3 코인 (하루 한 번) 💗',petHint:'손가락으로 저를 쓰담쓰담 해 주세요! 👆💕'});
+const PET={on:false,down:false,love:0,snd:0,line:0,n:0,idle:null,bonus:false};
+const PET_FULL=60;
+function petHeart(stage,x,y,big){
+  const h=document.createElement('span');h.className='pheart';h.textContent=pick(['💖','💕','💗','💞','✨']);
+  h.style.left=x+'px';h.style.top=y+'px';h.style.setProperty('--dx',((Math.random()-.5)*(big?160:50)).toFixed(0)+'px');
+  if(big){h.style.fontSize=(22+Math.random()*14)+'px';h.style.animationDuration=(1+Math.random()*.6)+'s';}
+  stage.appendChild(h);setTimeout(()=>h.remove(),1700);
+}
+function petTick(e,tap){
+  const el=$('homeDog'),stage=el.closest('.stage'),now=performance.now();
+  if(!PET.on){PET.on=true;drawDog(el,dog(),'joy');el.classList.add('petting');$('love').classList.add('show');sfx.giggle();$('homeBubble').textContent=pick(t('petStart'));PET.line=now;}
+  const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  const rel=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));
+  el.style.setProperty('--tilt',(rel*7).toFixed(1)+'deg');
+  if(tap){el.classList.remove('boop');void el.offsetWidth;el.classList.add('boop');setTimeout(()=>el.classList.remove('boop'),340);}
+  PET.love+=tap?3:1;
+  if(tap||now-PET.snd>360){PET.snd=now;PET.n++;(tap||PET.n%5===0)?sfx.yip():sfx.squeak();}
+  if(tap||now-(PET.hl||0)>110){PET.hl=now;petHeart(stage,e.clientX-sr.left,e.clientY-sr.top,false);}
+  if(now-PET.line>1700){PET.line=now;$('homeBubble').textContent=pick(t('petLines'));}
+  $('loveFill').style.width=Math.min(100,PET.love/PET_FULL*100)+'%';
+  if(PET.love>=PET_FULL)petFull();
+  clearTimeout(PET.idle);PET.idle=setTimeout(petEnd,1200);
+}
+function petFull(){
+  PET.love=0;const el=$('homeDog'),stage=el.closest('.stage'),r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  const cx=r.left-sr.left+r.width/2,cy=r.top-sr.top+r.height*.42;
+  for(let i=0;i<16;i++)setTimeout(()=>petHeart(stage,cx+(Math.random()-.5)*r.width*.7,cy+(Math.random()-.5)*r.height*.4,true),i*45);
+  el.classList.remove('loved');void el.offsetWidth;el.classList.add('loved');setTimeout(()=>el.classList.remove('loved'),1050);
+  sfx.yip();sfx.magic();$('homeBubble').textContent=t('petLove');
+  if(save.petDay!==dayKey()){save.petDay=dayKey();save.coins+=3;persist();toast(t('petBonus'));PET.bonus=true;}
+  setTimeout(()=>{$('loveFill').style.width='0%';},600);
+}
+function petEnd(){
+  PET.on=false;PET.down=false;const el=$('homeDog');
+  el.classList.remove('petting','boop');el.style.removeProperty('--tilt');$('love').classList.remove('show');
+  if(PET.bonus){PET.bonus=false;paintHome();}else drawDog(el,dog(),(dog().full||0)<25?'sad':'idle');
+}
+(()=>{const hd=$('homeDog');let px=0,py=0,dist=0,t0=0;
+  hd.addEventListener('pointerdown',e=>{e.preventDefault();try{hd.setPointerCapture(e.pointerId);}catch(_){}PET.down=true;px=e.clientX;py=e.clientY;dist=0;t0=performance.now();petTick(e,true);});
+  hd.addEventListener('pointermove',e=>{if(!PET.down)return;dist+=Math.hypot(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;if(dist>16){dist=0;petTick(e,false);}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hd.addEventListener(ev,()=>{PET.down=false;}));
+  hd.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+
 
 // swipe from the left edge to go back (phones)
 (()=>{let sx=0,sy=0,on=false;
@@ -1347,6 +1428,7 @@ $('homeDog').onclick=()=>{sfx.woof();hop($('homeDog'));const d=dog();drawDog($('
     }},{passive:true});
 })();
 
+preloadDogs();
 paintHome();
 if(giftReady())setTimeout(()=>{if(current==='home'&&$('modal').hidden)openGift();},700);
 </script>
