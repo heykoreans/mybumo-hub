@@ -58,6 +58,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding-bot
 .card-plays{font-size:11px;color:var(--text-faint);font-weight:700}
 .badge{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;letter-spacing:0.04em}
 .badge-live{background:rgba(74,222,128,0.18);color:var(--green)}
+.badge-new{background:#ff6b8b;color:#fff}
+.game-card.featured{position:relative;grid-column:span 2;padding-right:124px;min-height:118px;background:linear-gradient(135deg,rgba(255,170,120,.16),rgba(255,120,160,.10)),var(--bg-card);border-color:rgba(255,140,150,.45)}
+.game-card.featured .feat-img{position:absolute;right:14px;bottom:8px;width:96px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));transition:transform .2s}
+.game-card.featured:hover .feat-img{transform:translateY(-4px) rotate(-4deg)}
+.game-card.featured .game-card-head{justify-content:flex-start;gap:8px}
 .badge-soon{background:rgba(247,138,58,0.18);color:var(--orange)}
 .badge-open{background:rgba(77,208,255,0.16);color:var(--cyan)}
 .badge-building{background:rgba(251,191,36,0.18);color:var(--amber)}
@@ -134,6 +139,12 @@ header{display:flex;align-items:center;justify-content:space-between;padding-bot
   <div class="section">
     <div class="section-label" data-i18n="sectionGames">Games</div>
     <div class="games-grid">
+      <div class="game-card featured" onclick="window.trackGo?trackGo('puppypop','/puppy-pop/'):location.assign('/puppy-pop/')">
+        <img class="feat-img" src="/puppy-pop/img/golden.webp" alt="" width="96" height="100">
+        <div class="game-card-head"><span class="game-title">PUPPY POP</span><span class="badge badge-new">NEW</span></div>
+        <div class="game-desc" data-i18n="desc_puppypop">Solve math and your puppy grows: times tables, + − ÷ and memory, 123 levels</div>
+        <div class="game-card-foot"><span class="game-link">/puppy-pop/ →</span><span class="card-plays" id="ct-puppypop"></span></div>
+      </div>
       <div class="game-card" onclick="trackClick('stellar','https://stellar.mybumo.com')">
         <div class="game-card-head"><span class="game-title">STELLAR DRIVE</span><span class="badge badge-live">LIVE</span></div>
         <div class="game-desc" data-i18n="desc_stellar">Dodge asteroids and climb the leaderboard</div>
@@ -178,11 +189,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding-bot
         <div class="game-card-head"><span class="game-title">DIGIT POP</span><span class="badge badge-live">LIVE</span></div>
         <div class="game-desc" data-i18n="desc_digitpop">Column math with Axo: add, subtract and multiply big numbers one digit at a time</div>
         <div class="game-card-foot"><span class="game-link">/digit-pop/ →</span><span class="card-plays"></span></div>
-      </div>
-      <div class="game-card" onclick="location.assign('/puppy-pop/')">
-        <div class="game-card-head"><span class="game-title">PUPPY POP</span><span class="badge badge-live">LIVE</span></div>
-        <div class="game-desc" data-i18n="desc_puppypop">Solve math and your puppy grows: times tables, + − ÷ and memory, 123 levels</div>
-        <div class="game-card-foot"><span class="game-link">/puppy-pop/ →</span><span class="card-plays"></span></div>
       </div>
       <div class="game-card" onclick="location.assign('/sangil/')">
         <div class="game-card-head"><span class="game-title" data-i18n="title_sangil">SANGIL</span><span class="badge badge-live">LIVE</span></div>
@@ -593,6 +599,11 @@ async function loadClickCounts(){
   }catch(e){}
 }
 
+window.trackGo=function(game,url){
+  let gone=false;const go=()=>{if(!gone){gone=true;location.assign(url);}};
+  try{ db.from('hub_clicks').insert({game,visitor_id:getVisitorId()}).then(go,go); }catch(e){ go(); }
+  setTimeout(go,700);
+};
 window.trackClick=async function(game,url){
   window.open(url,'_blank');
   try{ const vid=getVisitorId(); await db.from('hub_clicks').insert({game,visitor_id:vid}); loadClickCounts(); }catch(e){}
