@@ -3179,7 +3179,7 @@ function openGuide(){
   guideAt = 0;
   paintGuide();
 }
-function dismissGuide(){ guideAt = -1; close(); }
+function dismissGuide(){ storeSet(GUIDE_KEY, '1'); guideAt = -1; close(); }
 function paintGuide(){
   const pages = (STR[lang] && STR[lang].guide) || STR.en.guide;
   const last = guideAt >= pages.length - 1;
@@ -4365,7 +4365,8 @@ function showApp(){
   $('gate').hidden = true;
   $('app').hidden = false;
   render();
-  if (guideAt < 0 && !questOpen && storeGet(GUIDE_KEY) !== '1') openGuide();
+  // Shown once, the very first time. After that it only opens from the ? button.
+  if (guideAt < 0 && !questOpen && storeGet(GUIDE_KEY) !== '1') { storeSet(GUIDE_KEY, '1'); openGuide(); }
   else openTimesPop();
   showLevelCue();
 }
