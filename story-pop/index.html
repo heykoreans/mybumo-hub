@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>STORY POP — My Picture Book</title>
+<title>STORY POP: My Picture Book</title>
 <meta name="description" content="Tell your story and turn it into a picture book you can print.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,6 +109,27 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .dot{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .dot.on{box-shadow:0 0 0 3px var(--ink)}
 
+/* guides */
+.how{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+.how-item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.how-item .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sun);font-family:var(--head);display:flex;align-items:center;justify-content:center}
+.how-item b{display:block;font-family:var(--head);font-weight:400;font-size:16px;line-height:1.25}
+.how-item span.d{display:block;font-size:13px;color:var(--muted);line-height:1.3;margin-top:2px}
+.stepbar{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.stepbar i{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.stepbar i.on{background:var(--teal)}
+.stepbar span{margin-left:6px;white-space:nowrap}
+.example{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:8px 12px;font-family:var(--story);font-size:19px;line-height:1.3;color:var(--muted);margin-bottom:10px}
+.tip{background:#fff4c9;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px;display:flex;gap:10px;align-items:center}
+.tip p{margin:0;flex:1}
+.tip button{background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+.help-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1.5px dashed var(--line)}
+.help-row:last-of-type{border-bottom:0}
+.help-row .em{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
+.help-row b{display:block;font-family:var(--head);font-weight:400;font-size:17px}
+.help-row span.d{display:block;font-size:15px;color:var(--muted);line-height:1.4}
+.sub{font-size:14px;color:var(--muted);margin:6px 4px 4px;text-align:center}
+
 /* sheet + toast */
 .veil{position:fixed;inset:0;background:rgba(43,42,76,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .veil.on{display:flex}
@@ -146,6 +167,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     <div class="top">
       <button class="chip" id="parentBtn"><span>⚙️</span><span data-k="grownups"></span></button>
       <span class="spacer"></span>
+      <button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
       <button class="chip" id="langBtn"><span>🌐</span><span id="langLabel"></span></button>
     </div>
     <div class="hero-title">
@@ -161,6 +183,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       <path d="M172 8l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ff7a59" stroke="#2b2a4c" stroke-width="3" stroke-linejoin="round"/>
     </svg>
     <button class="btn" id="newBtn"><span>✨</span><span data-k="newBook"></span></button>
+    <div class="how" id="how"></div>
     <div class="label" data-k="shelf" style="margin-top:26px"></div>
     <div class="hint" id="shelfEmpty" data-k="shelfEmpty"></div>
     <div class="shelf" id="shelf"></div>
@@ -170,8 +193,10 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   <section class="screen" id="s-hero">
     <div class="top">
       <button class="chip" data-back><span>←</span><span data-k="back"></span></button>
-      <h2 data-k="heroTitle"></h2><span style="width:74px"></span>
+      <h2 data-k="heroTitle"></h2><button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
     </div>
+    <div class="stepbar" data-step="1"></div>
+    <div class="hint" data-k="heroHint" style="margin-bottom:10px"></div>
     <div class="card">
       <div class="avatar-wrap"><div id="avatar"></div><div class="pal" id="avatarPal"></div></div>
       <div class="label" data-k="heroName"></div>
@@ -189,14 +214,18 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   <section class="screen" id="s-story">
     <div class="top">
       <button class="chip" data-back><span>←</span><span data-k="back"></span></button>
-      <h2 data-k="storyTitle"></h2><span style="width:74px"></span>
+      <h2 data-k="storyTitle"></h2><button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
     </div>
+    <div class="stepbar" data-step="2"></div>
     <div class="hint" data-k="storyHint"></div>
     <div class="ideas" id="ideas"></div>
+    <div class="example" data-k="storyExample"></div>
     <textarea class="story-in" id="storyIn" maxlength="4000" data-ph="storyPh"></textarea>
     <button class="mic" id="micBtn" style="width:100%;margin-top:10px"><span>🎤</span><span id="micLabel"></span></button>
+    <div class="sub" data-k="storyTip"></div>
     <div class="label" data-k="howMany"></div>
     <div class="opts" id="optPages"></div>
+    <div class="hint" data-k="pagesHint" style="margin-top:6px"></div>
     <button class="btn" id="makeBtn" style="margin-top:18px"><span>📖</span><span data-k="makeBook"></span></button>
   </section>
 
@@ -214,9 +243,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     <div class="top">
       <button class="chip" data-back><span>←</span><span data-k="shelfBack"></span></button>
       <span class="spacer"></span>
+      <button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
       <button class="chip" id="printBtn"><span>🖨️</span><span data-k="print"></span></button>
       <button class="chip" id="delBtn" aria-label="Delete"><span>🗑️</span></button>
     </div>
+    <div class="stepbar" data-step="3"></div>
+    <div class="tip" id="bookTip"><p data-k="bookTip"></p><button id="bookTipOk" data-k="gotIt"></button></div>
     <div class="leaf" id="leaf"></div>
     <div class="nav">
       <button class="arrow" id="prevBtn" aria-label="Previous">◀</button>
@@ -224,15 +256,17 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       <button class="arrow" id="nextBtn" aria-label="Next">▶</button>
     </div>
     <div class="tools" id="tools"></div>
+    <div class="sub" id="coverHint" data-k="coverHint"></div>
   </section>
 
   <!-- draw -->
   <section class="screen" id="s-draw">
     <div class="top">
       <button class="chip" data-back><span>←</span><span data-k="back"></span></button>
-      <h2 data-k="drawTitle"></h2><span style="width:74px"></span>
+      <h2 data-k="drawTitle"></h2><button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
     </div>
     <canvas id="drawCanvas" width="1200" height="800"></canvas>
+    <div class="sub" data-k="drawHint"></div>
     <div class="palette" id="palette"></div>
     <div class="opts" style="justify-content:center">
       <button class="opt" data-size="6"><span style="width:6px;height:6px;border-radius:50%;background:var(--ink)"></span></button>
@@ -256,21 +290,41 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 
 const STR = {
   en: {
+    help:'Help', gotIt:'Got it', introTitle:'How STORY POP works', introStart:'Okay, let\'s start',
+    introNote:'It takes about 5 minutes. Your books are saved on this phone or computer only.',
+    stepOf:'Step {0} of 3', heroHint:'This is you in the book. Tap the choices to change how the hero looks.',
+    storyExample:'Example: "One day my puppy and I flew to the moon. We met a rabbit. The rabbit gave us rice cake. Then our rocket broke…"',
+    storyTip:'Four sentences or more make a nicer book. You can fix the words later.',
+    pagesHint:'Each page gets one picture and a few words.',
+    howAiSub:'A grown-up types the family code once. Pictures arrive one by one in about a minute.',
+    howMeSub:'No code needed. You draw each page with your finger.',
+    bookTip:'Swipe sideways or tap ◀ ▶ to turn the pages. The three buttons below change the page you are looking at.',
+    coverHint:'The cover shows the picture from page 1. Go to a page to change its picture.',
+    drawHint:'Pick a color and draw with your finger. White is the eraser.',
+    steps:[['Pick the hero','Name, hair, clothes and a friend'],['Tell the story','Say it out loud or type it'],['Get the pictures','AI draws, or you draw'],['Read and print','Turn the pages, then print or save a PDF']],
+    helpTitle:{home:'How STORY POP works',hero:'Making the hero',story:'Telling the story',book:'Your book',draw:'Drawing'},
+    helpItems:{
+      home:[['⚙️','Grown-ups','Where a grown-up types the family code that turns on AI pictures.'],['🌐','한글 / English','Switches the language of the screen.']],
+      hero:[['✍️','Name','Write the name of the hero. It shows up in the story and on the cover.'],['🎨','Look','Tap hair, skin and clothes. The picture on top changes right away.'],['🐶','Friend','Choose one friend to come along, or none.'],['➡️','Next','When you are happy with the hero, tap Next at the bottom.']],
+      story:[['🎤','Tell it out loud','Tap and talk. Your words turn into writing. Tap again when you finish. Say yes if the phone asks to use the microphone.'],['⌨️','Type it','Tap the white box and type. You can also fix what the microphone heard.'],['💡','What to say','Where did you go, who did you meet, what went wrong, and how did it end?'],['📄','Pages','Choose 4, 6 or 8. Each page gets one picture.'],['📖','Make my book','Tap it and choose who draws: AI or you.']],
+      book:[['👉','Turn pages','Swipe sideways or tap ◀ ▶. The first page is the cover.'],['✏️','Fix words','Change the words on this page, then tap Save words. On the cover it changes the title.'],['🔄','Draw again','AI draws a new picture for this page. Needs the family code.'],['🎨','I\'ll draw','Draw on top of the picture, or start on new paper.'],['🖨️','Print','Prints the whole book, one page per sheet. Choose Landscape. "Save as PDF" also works.'],['🗑️','Delete','Removes this book from this device.'],['←','Bookshelf','Books save by themselves. Open them again from the bookshelf.']],
+      draw:[['🎨','Colors','Tap a circle to pick a color. White is the eraser.'],['⚫','Brush size','Three dots: thin, medium and thick.'],['↩️','Undo','Takes back the last line.'],['📄','New paper','Clears everything and starts on white paper.'],['✅','Done','Puts this picture into your book.']]
+    },
     grownups:'Grown-ups', tagline:'Tell your story. Make your own picture book.', newBook:'Make a new book',
-    shelf:'My bookshelf', shelfEmpty:'Your books will sit here.', back:'Back', shelfBack:'Bookshelf', next:'Next',
+    shelf:'My bookshelf', shelfEmpty:'No books yet. Tap "Make a new book" to start.', back:'Back', shelfBack:'Bookshelf', next:'Next',
     heroTitle:'Who is the hero?', heroName:'Hero\'s name', heroNamePh:'Your name', hair:'Hair', hairColor:'Hair color',
     skin:'Skin', clothes:'Clothes color', pal:'A friend to bring',
     storyTitle:'Tell your story', storyHint:'Say it or type it. Anything you imagine is okay!', storyPh:'One day, I…',
     micStart:'Tell it out loud', micStop:'Tap when you finish', micNo:'This browser cannot listen. Please type.',
-    howMany:'How many pages?', makeBook:'Make my book', making:'Making your book…', makingHint:'Splitting your story into pages',
+    howMany:'How many pages?', makeBook:'Make my book', making:'Making your book…', makingHint:'Splitting your story into pages. Please wait a little.',
     print:'Print', drawTitle:'Draw your picture', undo:'Undo', newPaper:'New paper', done:'Done',
     cover:'Cover', by:'Story by {0}', theEnd:'The End',
     tEdit:'Fix words', tRedraw:'Draw again', tDraw:'I\'ll draw', tSave:'Save words',
-    picWait:'Drawing this page…', picNone:'No picture yet', picErr:'The picture did not come out.',
+    picWait:'Drawing this page…', picNone:'No picture yet. Tap "I\'ll draw" below to draw it.', picErr:'The picture did not come out.',
     needName:'Please write the hero\'s name.', needStory:'Tell a little more of your story first.',
     howTitle:'Who draws the pictures?', howAi:'AI draws for me', howMe:'I\'ll draw them myself',
     howHint:'AI pictures need the family code. A grown-up can type it in.',
-    codeTitle:'Grown-up settings', codeHint:'Family code for AI pictures. It stays on this device only.', codePh:'Family code',
+    codeTitle:'Grown-up settings', codeHint:'AI pictures cost money, so they are locked with a family code. Type the code that was set when AI pictures were turned on. It stays on this device only. Without a code you can still make a book by drawing the pictures yourself.', codePh:'Family code',
     codeSave:'Save', codeClear:'Remove code', close:'Close',
     eCode:'The family code is not right.', eCap:'Today\'s picture limit is used up. Try tomorrow or draw it yourself.',
     eSetup:'AI pictures are not set up yet. You can draw the pictures yourself.', eNet:'Could not reach the server. Check the internet.',
@@ -282,21 +336,41 @@ const STR = {
     pals:{none:'None',puppy:'Puppy',cat:'Cat',bunny:'Bunny',dragon:'Dragon',robot:'Robot'}
   },
   ko: {
+    help:'도움말', gotIt:'알겠어요', introTitle:'STORY POP은 이렇게 해요', introStart:'알겠어요, 시작!',
+    introNote:'5분쯤 걸려요. 만든 책은 이 폰이나 컴퓨터에만 저장돼요.',
+    stepOf:'3단계 중 {0}단계', heroHint:'책 속의 나예요. 아래에서 눌러서 주인공 모습을 바꿔 보세요.',
+    storyExample:'예: "어느 날 나는 강아지랑 달나라에 갔어. 거기서 토끼를 만났어. 토끼가 떡을 줬어. 그런데 우주선이 고장났어…"',
+    storyTip:'네 문장보다 길게 들려주면 더 좋은 책이 돼요. 글은 나중에 고칠 수 있어요.',
+    pagesHint:'한 쪽에 그림 하나와 글 몇 줄이 들어가요.',
+    howAiSub:'어른이 가족 코드를 한 번 넣어 주면 돼요. 그림은 1분쯤 뒤부터 한 장씩 나와요.',
+    howMeSub:'코드가 필요 없어요. 쪽마다 손가락으로 직접 그려요.',
+    bookTip:'옆으로 밀거나 ◀ ▶ 를 눌러 책장을 넘겨요. 아래 단추 세 개는 지금 보는 쪽을 고쳐요.',
+    coverHint:'표지에는 1쪽 그림이 들어가요. 그림을 바꾸려면 그 쪽으로 넘겨 주세요.',
+    drawHint:'색을 고르고 손가락으로 그려요. 흰색은 지우개예요.',
+    steps:[['주인공 고르기','이름, 머리, 옷, 같이 갈 친구'],['이야기 들려주기','말로 하거나 글로 써요'],['그림 받기','AI가 그리거나 내가 그려요'],['읽고 인쇄하기','넘겨 보고, 인쇄하거나 PDF로 저장']],
+    helpTitle:{home:'STORY POP은 이렇게 해요',hero:'주인공 만들기',story:'이야기 들려주기',book:'내 책 보기',draw:'그림 그리기'},
+    helpItems:{
+      home:[['⚙️','어른 설정','AI 그림을 켜는 가족 코드를 어른이 넣는 곳이에요.'],['🌐','한글 / English','화면 글자를 한글이나 영어로 바꿔요.']],
+      hero:[['✍️','이름','주인공 이름을 써요. 이야기와 표지에 나와요.'],['🎨','모습','머리, 피부, 옷 색을 누르면 위 그림이 바로 바뀌어요.'],['🐶','친구','같이 모험할 친구를 하나 골라요. 없어도 돼요.'],['➡️','다음','다 골랐으면 맨 아래 다음 단추를 눌러요.']],
+      story:[['🎤','말로 들려주기','누르고 말하면 글로 바뀌어요. 다 말했으면 다시 눌러요. 마이크를 써도 되냐고 물으면 허용해 주세요.'],['⌨️','글로 쓰기','하얀 칸을 눌러 직접 써도 돼요. 마이크가 잘못 들은 곳을 고칠 수도 있어요.'],['💡','무슨 이야기?','어디에 갔는지, 누구를 만났는지, 무슨 일이 생겼는지, 어떻게 끝났는지 말해 보세요.'],['📄','쪽수','4, 6, 8 중에 골라요. 쪽마다 그림이 하나씩 들어가요.'],['📖','내 책 만들기','누르면 그림을 AI가 그릴지 내가 그릴지 골라요.']],
+      book:[['👉','넘기기','옆으로 밀거나 ◀ ▶ 를 눌러요. 맨 앞은 표지예요.'],['✏️','글 고치기','이 쪽의 글을 바꾸고 글 저장을 눌러요. 표지에서는 제목이 바뀌어요.'],['🔄','다시 그리기','AI가 이 쪽 그림을 새로 그려요. 가족 코드가 필요해요.'],['🎨','내가 그리기','그림 위에 덧그리거나 새 종이에 그려요.'],['🖨️','인쇄','책 전체를 한 쪽에 한 장씩 뽑아요. 방향은 가로로 고르세요. "PDF로 저장"도 돼요.'],['🗑️','지우기','이 책을 이 기기에서 지워요.'],['←','책장','책은 저절로 저장돼요. 책장에서 다시 열 수 있어요.']],
+      draw:[['🎨','색','동그라미를 눌러 색을 골라요. 흰색은 지우개예요.'],['⚫','붓 굵기','점 세 개가 가는 붓, 중간 붓, 굵은 붓이에요.'],['↩️','되돌리기','방금 그은 선을 없애요.'],['📄','새 종이','다 지우고 흰 종이에서 다시 시작해요.'],['✅','다 그렸어요','누르면 이 그림이 책에 들어가요.']]
+    },
     grownups:'어른 설정', tagline:'이야기를 들려주면 나만의 그림책이 돼요.', newBook:'새 책 만들기',
-    shelf:'내 책장', shelfEmpty:'만든 책이 여기에 꽂혀요.', back:'뒤로', shelfBack:'책장', next:'다음',
+    shelf:'내 책장', shelfEmpty:'아직 책이 없어요. 위의 "새 책 만들기"를 눌러 시작해요.', back:'뒤로', shelfBack:'책장', next:'다음',
     heroTitle:'주인공은 누구?', heroName:'주인공 이름', heroNamePh:'내 이름', hair:'머리 모양', hairColor:'머리 색',
     skin:'피부', clothes:'옷 색', pal:'같이 갈 친구',
     storyTitle:'이야기를 들려줘', storyHint:'말로 해도 되고 써도 돼요. 상상하는 건 뭐든 좋아요!', storyPh:'어느 날, 나는…',
     micStart:'말로 들려주기', micStop:'다 말했으면 누르기', micNo:'이 브라우저는 듣기가 안 돼요. 글로 써 주세요.',
-    howMany:'몇 쪽으로 만들까?', makeBook:'내 책 만들기', making:'책을 만드는 중…', makingHint:'이야기를 장면으로 나누고 있어요',
+    howMany:'몇 쪽으로 만들까?', makeBook:'내 책 만들기', making:'책을 만드는 중…', makingHint:'이야기를 장면으로 나누고 있어요. 조금만 기다려 주세요.',
     print:'인쇄', drawTitle:'그림 그리기', undo:'되돌리기', newPaper:'새 종이', done:'다 그렸어요',
     cover:'표지', by:'글 {0}', theEnd:'끝',
     tEdit:'글 고치기', tRedraw:'다시 그리기', tDraw:'내가 그리기', tSave:'글 저장',
-    picWait:'이 장면을 그리는 중…', picNone:'아직 그림이 없어요', picErr:'그림이 나오지 않았어요.',
+    picWait:'이 장면을 그리는 중…', picNone:'아직 그림이 없어요. 아래 "내가 그리기"를 눌러 그려 보세요.', picErr:'그림이 나오지 않았어요.',
     needName:'주인공 이름을 써 주세요.', needStory:'이야기를 조금만 더 들려주세요.',
     howTitle:'그림은 누가 그릴까?', howAi:'AI가 그려 줘', howMe:'내가 직접 그릴래',
     howHint:'AI 그림은 가족 코드가 필요해요. 어른이 넣어 주세요.',
-    codeTitle:'어른 설정', codeHint:'AI 그림용 가족 코드입니다. 이 기기에만 저장됩니다.', codePh:'가족 코드',
+    codeTitle:'어른 설정', codeHint:'AI 그림은 비용이 들어서 가족 코드로 잠가 두었습니다. AI 그림을 켤 때 정한 코드를 넣어 주세요. 코드는 이 기기에만 저장됩니다. 코드가 없어도 그림을 직접 그려서 책을 만들 수 있습니다.', codePh:'가족 코드',
     codeSave:'저장', codeClear:'코드 지우기', close:'닫기',
     eCode:'가족 코드가 맞지 않아요.', eCap:'오늘 그림 한도를 다 썼어요. 내일 하거나 직접 그려 보세요.',
     eSetup:'AI 그림이 아직 준비되지 않았어요. 직접 그려서 만들 수 있어요.', eNet:'서버에 닿지 않았어요. 인터넷을 확인해 주세요.',
@@ -370,13 +444,29 @@ function sheetBtn(parent, cls, em, text, fn){ const b = el('button','btn '+cls);
 
 function applyLang(){
   document.documentElement.lang = lang;
-  document.title = lang === 'ko' ? 'STORY POP — 내가 만든 그림책' : 'STORY POP — My Picture Book';
+  document.title = lang === 'ko' ? 'STORY POP: 내가 만든 그림책' : 'STORY POP: My Picture Book';
   document.querySelectorAll('[data-k]').forEach(e => e.textContent = t(e.getAttribute('data-k')));
   document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.getAttribute('data-ph')));
   $('langLabel').textContent = lang === 'ko' ? 'English' : '한글';
   $('micLabel').textContent = t(listening ? 'micStop' : 'micStart');
+  document.querySelectorAll('.stepbar').forEach(b => { b.textContent = ''; const n = +b.dataset.step;
+    for (let i = 1; i <= 3; i++) b.append(el('i', i <= n ? 'on' : '')); b.append(el('span','',t('stepOf').replace('{0}', n))); });
+  const how = $('how'); how.textContent = '';
+  t('steps').forEach((st,i) => { const it = el('div','how-item'), tx = el('div'); tx.append(el('b','',st[0]), el('span','d',st[1])); it.append(el('span','n',String(i+1)), tx); how.append(it); });
   buildOptions(); renderIdeas(); renderShelf(); if (screen === 'book') renderBook();
 }
+function helpRow(parent, em, title, desc){ const r = el('div','help-row'), tx = el('div'); tx.append(el('b','',title), el('span','d',desc)); r.append(el('span','em',em), tx); parent.append(r); }
+function helpSheet(name, first){
+  const items = t('helpItems')[name]; if (!items) return;
+  openSheet(s => {
+    s.append(el('h3','',t('helpTitle')[name]));
+    if (name === 'home'){ t('steps').forEach((st,i) => helpRow(s, String(i+1), st[0], st[1])); s.append(el('div','sub',t('introNote'))); }
+    items.forEach(it => helpRow(s, it[0], it[1], it[2]));
+    sheetBtn(s, first ? '' : 'soft', '👍', t(first ? 'introStart' : 'gotIt'), closeSheet);
+  });
+}
+document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => helpSheet(screen));
+$('bookTipOk').onclick = () => { sSet('storypop_seen_booktip','1'); $('bookTip').style.display = 'none'; };
 $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; sSet('storypop_lang', lang); applyLang(); };
 
 /* ---------- hero ---------- */
@@ -468,9 +558,11 @@ $('makeBtn').onclick = () => {
   if (story.length < 10) return toast(t('needStory'));
   stopMic();
   openSheet(s => {
-    s.append(el('h3','',t('howTitle')), el('div','hint',t('howHint')));
+    s.append(el('h3','',t('howTitle')));
     sheetBtn(s,'','🪄',t('howAi'), () => { closeSheet(); if (!getCode()) return parentSheet(() => makeBook(story,true)); makeBook(story,true); });
+    s.append(el('div','sub',t('howAiSub')));
     sheetBtn(s,'teal','🖍️',t('howMe'), () => { closeSheet(); makeBook(story,false); });
+    s.append(el('div','sub',t('howMeSub')));
   });
 };
 async function makeBook(story, ai){
@@ -536,6 +628,8 @@ async function renderShelf(){
 function renderBook(){
   if (!book) return;
   const leaf = $('leaf'), n = book.pages.length; leaf.textContent = '';
+  $('bookTip').style.display = sGet('storypop_seen_booktip') ? 'none' : '';
+  $('coverHint').style.display = pageIx === 0 && !editing ? '' : 'none';
   const isCover = pageIx === 0, p = isCover ? null : book.pages[pageIx-1];
   const pic = el('div','pic' + (isCover ? ' cover' : ''));
   const src = isCover ? (book.pages.find(x => x.img)||{}).img : p.img;
@@ -614,6 +708,7 @@ $('drawDone').onclick = async () => {
 };
 
 applyLang();
+if (!sGet('storypop_seen_intro')){ sSet('storypop_seen_intro','1'); helpSheet('home', true); }
 </script>
 </body>
 </html>
