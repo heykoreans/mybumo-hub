@@ -85,7 +85,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 /* book */
 .leaf{background:var(--card);border-radius:22px;border:1.5px solid var(--line);box-shadow:0 10px 26px rgba(80,60,20,.12);overflow:hidden;touch-action:pan-y}
-.pic{aspect-ratio:3/2;background:#f3e9d2 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:12px}
+.pic{white-space:pre-wrap;word-break:break-word;font-size:14px;aspect-ratio:3/2;background:#f3e9d2 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:12px}
 .pic .big{font-size:46px}
 .pic.cover{background-color:#ffe9b8}
 .words{padding:16px 18px 18px;font-family:var(--story);font-size:27px;line-height:1.3;min-height:110px;white-space:pre-wrap;word-break:keep-all}
@@ -310,6 +310,14 @@ const STR = {
       book:[['👉','Turn pages','Swipe sideways or tap ◀ ▶. The first page is the cover.'],['✏️','Fix words','Change the words on this page, then tap Save words. On the cover it changes the title.'],['🔄','Draw again','AI draws a new picture for this page. Needs the family code.'],['🎨','I\'ll draw','Draw on top of the picture, or start on new paper.'],['🖨️','Print','Prints the whole book, one page per sheet. Choose Landscape. "Save as PDF" also works.'],['🗑️','Delete','Removes this book from this device.'],['←','Bookshelf','Books save by themselves. Open them again from the bookshelf.']],
       draw:[['🎨','Colors','Tap a circle to pick a color. White is the eraser.'],['⚫','Brush size','Three dots: thin, medium and thick.'],['↩️','Undo','Takes back the last line.'],['📄','New paper','Clears everything and starts on white paper.'],['✅','Done','Puts this picture into your book.']]
     },
+    eSql:'The daily-limit table is missing. Run story_pop_usage.sql in the Supabase SQL Editor.',
+    eAi:'The AI could not make it.', eServer:'The server function had an error.',
+    eMissing:'These Secrets are missing in Supabase: {0}',
+    aiFailTitle:'AI pictures did not work', aiFailNote:'For now the book was made for drawing by hand. Tap "Draw again" on a page after it is fixed.',
+    checkBtn:'Check AI connection', checkTitle:'AI connection check', checking:'Checking…', checkNeedCode:'Type the family code first.',
+    ckFn:'Server function', ckCode:'Family code and Secrets', ckSql:'Daily-limit table (SQL)', ckText:'Story AI (Anthropic)', ckImage:'Picture AI (OpenAI)',
+    ckOk:'Okay', ckFnMissing:'The function "story-pop" is not deployed.', ckOld:'The server function is an older version. Paste edge-story-pop.ts again and Deploy.',
+    ckAllOk:'Everything is connected. If a picture still fails, the reason shows on that page.',
     grownups:'Grown-ups', tagline:'Tell your story. Make your own picture book.', newBook:'Make a new book',
     shelf:'My bookshelf', shelfEmpty:'No books yet. Tap "Make a new book" to start.', back:'Back', shelfBack:'Bookshelf', next:'Next',
     heroTitle:'Who is the hero?', heroName:'Hero\'s name', heroNamePh:'Your name', hair:'Hair', hairColor:'Hair color',
@@ -327,7 +335,7 @@ const STR = {
     codeTitle:'Grown-up settings', codeHint:'AI pictures cost money, so they are locked with a family code. Type the code that was set when AI pictures were turned on. It stays on this device only. Without a code you can still make a book by drawing the pictures yourself.', codePh:'Family code',
     codeSave:'Save', codeClear:'Remove code', close:'Close',
     eCode:'The family code is not right.', eCap:'Today\'s picture limit is used up. Try tomorrow or draw it yourself.',
-    eSetup:'AI pictures are not set up yet. You can draw the pictures yourself.', eNet:'Could not reach the server. Check the internet.',
+    eSetup:'AI pictures are not fully set up. Open Grown-ups and tap "Check AI connection".', eNet:'Could not reach the server. Check the internet.',
     eBlocked:'This picture could not be drawn. Try other words or draw it yourself.',
     delAsk:'Delete this book?', delYes:'Delete', delNo:'Keep it', saved:'Saved!',
     printTip:'In the print window choose Landscape. "Save as PDF" also works.',
@@ -356,6 +364,14 @@ const STR = {
       book:[['👉','넘기기','옆으로 밀거나 ◀ ▶ 를 눌러요. 맨 앞은 표지예요.'],['✏️','글 고치기','이 쪽의 글을 바꾸고 글 저장을 눌러요. 표지에서는 제목이 바뀌어요.'],['🔄','다시 그리기','AI가 이 쪽 그림을 새로 그려요. 가족 코드가 필요해요.'],['🎨','내가 그리기','그림 위에 덧그리거나 새 종이에 그려요.'],['🖨️','인쇄','책 전체를 한 쪽에 한 장씩 뽑아요. 방향은 가로로 고르세요. "PDF로 저장"도 돼요.'],['🗑️','지우기','이 책을 이 기기에서 지워요.'],['←','책장','책은 저절로 저장돼요. 책장에서 다시 열 수 있어요.']],
       draw:[['🎨','색','동그라미를 눌러 색을 골라요. 흰색은 지우개예요.'],['⚫','붓 굵기','점 세 개가 가는 붓, 중간 붓, 굵은 붓이에요.'],['↩️','되돌리기','방금 그은 선을 없애요.'],['📄','새 종이','다 지우고 흰 종이에서 다시 시작해요.'],['✅','다 그렸어요','누르면 이 그림이 책에 들어가요.']]
     },
+    eSql:'하루 한도 표가 없습니다. Supabase SQL Editor에서 story_pop_usage.sql을 실행해 주세요.',
+    eAi:'AI가 만들지 못했어요.', eServer:'서버 함수에서 오류가 났어요.',
+    eMissing:'Supabase Secrets에 빠진 것: {0}',
+    aiFailTitle:'AI 그림이 되지 않았어요', aiFailNote:'지금은 직접 그리는 책으로 만들었어요. 고친 뒤에 각 쪽에서 "다시 그리기"를 누르면 됩니다.',
+    checkBtn:'AI 연결 점검', checkTitle:'AI 연결 점검', checking:'점검하는 중…', checkNeedCode:'가족 코드를 먼저 넣어 주세요.',
+    ckFn:'서버 함수', ckCode:'가족 코드와 Secrets', ckSql:'하루 한도 표 (SQL)', ckText:'글 AI (Anthropic)', ckImage:'그림 AI (OpenAI)',
+    ckOk:'정상', ckFnMissing:'"story-pop" 함수가 배포되어 있지 않습니다.', ckOld:'서버 함수가 예전 버전입니다. edge-story-pop.ts를 다시 붙여넣고 Deploy 해 주세요.',
+    ckAllOk:'모두 연결되어 있습니다. 그래도 그림이 안 되면 그 쪽에 이유가 표시됩니다.',
     grownups:'어른 설정', tagline:'이야기를 들려주면 나만의 그림책이 돼요.', newBook:'새 책 만들기',
     shelf:'내 책장', shelfEmpty:'아직 책이 없어요. 위의 "새 책 만들기"를 눌러 시작해요.', back:'뒤로', shelfBack:'책장', next:'다음',
     heroTitle:'주인공은 누구?', heroName:'주인공 이름', heroNamePh:'내 이름', hair:'머리 모양', hairColor:'머리 색',
@@ -373,7 +389,7 @@ const STR = {
     codeTitle:'어른 설정', codeHint:'AI 그림은 비용이 들어서 가족 코드로 잠가 두었습니다. AI 그림을 켤 때 정한 코드를 넣어 주세요. 코드는 이 기기에만 저장됩니다. 코드가 없어도 그림을 직접 그려서 책을 만들 수 있습니다.', codePh:'가족 코드',
     codeSave:'저장', codeClear:'코드 지우기', close:'닫기',
     eCode:'가족 코드가 맞지 않아요.', eCap:'오늘 그림 한도를 다 썼어요. 내일 하거나 직접 그려 보세요.',
-    eSetup:'AI 그림이 아직 준비되지 않았어요. 직접 그려서 만들 수 있어요.', eNet:'서버에 닿지 않았어요. 인터넷을 확인해 주세요.',
+    eSetup:'AI 설정이 덜 됐어요. 어른 설정에서 "AI 연결 점검"을 눌러 보세요.', eNet:'서버에 닿지 않았어요. 인터넷을 확인해 주세요.',
     eBlocked:'이 그림은 그릴 수 없었어요. 글을 바꾸거나 직접 그려 보세요.',
     delAsk:'이 책을 지울까요?', delYes:'지우기', delNo:'그대로 두기', saved:'저장했어요!',
     printTip:'인쇄 창에서 방향을 가로로 고르세요. "PDF로 저장"도 됩니다.',
@@ -537,10 +553,46 @@ async function api(action, payload){
       body: JSON.stringify(Object.assign({ action, code:getCode() }, payload)) });
     j = await r.json().catch(()=>null);
   } catch(e){ const er = new Error('net'); er.code = 'net'; throw er; }
-  if (!r.ok || !j || !j.ok){ const er = new Error('api'); er.code = (j && j.error) || (r.status === 404 ? 'setup' : 'net'); throw er; }
+  if (!r.ok || !j || !j.ok){ const er = new Error('api'); er.code = (j && j.error) || (r.status === 404 || (j && j.code === 'NOT_FOUND') ? 'nofn' : 'net');
+    if (j && j.code === 'NOT_FOUND') er.code = 'nofn';
+    er.detail = (j && j.detail) || ((j && j.error) ? '' : 'HTTP ' + r.status + (j && j.code ? ' ' + j.code : '')); if (j && j.missing && j.missing.length) er.detail = t('eMissing').replace('{0}', j.missing.join(', ')); throw er; }
   return j;
 }
-function errMsg(code){ return ({ code:t('eCode'), cap:t('eCap'), setup:t('eSetup'), blocked:t('eBlocked') })[code] || t('eNet'); }
+function errMsg(code, detail){
+  const m = ({ code:t('eCode'), cap:t('eCap'), setup:t('eSetup'), nofn:t('ckFnMissing'), blocked:t('eBlocked'), sql:t('eSql'), ai:t('eAi'), server:t('eServer'), action:t('ckOld') })[code] || t('eNet');
+  return detail ? m + '\n' + detail : m;
+}
+function failSheet(code, detail){
+  openSheet(s => {
+    s.append(el('h3','',t('aiFailTitle')));
+    const m = el('div','card'); m.style.whiteSpace = 'pre-wrap'; m.style.wordBreak = 'break-word'; m.style.fontSize = '15px'; m.textContent = errMsg(code, detail); s.append(m);
+    s.append(el('div','sub',t('aiFailNote')));
+    sheetBtn(s,'','🩺',t('checkBtn'), () => checkSheet());
+    sheetBtn(s,'soft','✖️',t('close'), closeSheet);
+  });
+}
+async function checkSheet(){
+  const rows = [], add = (ok, title, detail) => rows.push([ok ? '✅' : '❌', title, detail || t('ckOk')]);
+  const draw = (busy) => openSheet(s => {
+    s.append(el('h3','',t('checkTitle')));
+    if (busy) s.append(el('div','hint',t('checking')));
+    rows.forEach(r => helpRow(s, r[0], r[1], r[2]));
+    if (!busy && rows.length && rows.every(r => r[0] === '✅')) s.append(el('div','sub',t('ckAllOk')));
+    if (!busy) sheetBtn(s,'soft','✖️',t('close'), closeSheet);
+  });
+  draw(true);
+  try { await api('ping',{}); add(true, t('ckFn')); add(true, t('ckCode')); }
+  catch(e){
+    if (e.code === 'nofn' || e.code === 'net') add(false, t('ckFn'), errMsg(e.code));
+    else { add(true, t('ckFn')); add(false, t('ckCode'), e.code === 'setup' && e.detail ? e.detail : errMsg(e.code, e.detail)); }
+    return draw(false);
+  }
+  try {
+    const c = (await api('check',{})).checks || {};
+    [['sql','ckSql'],['text','ckText'],['image','ckImage']].forEach(k => { const v = c[k[0]] || { ok:false, detail:'' }; add(v.ok, t(k[1]), v.ok ? v.detail : (k[0] === 'sql' ? t('eSql') + '\n' + v.detail : v.detail)); });
+  } catch(e){ add(false, t('ckFn'), errMsg(e.code, e.detail)); }
+  draw(false);
+}
 
 function splitLocal(story, n){
   const parts = story.split(/(?<=[.!?。…])\s+|\n+/).map(s => s.trim()).filter(Boolean);
@@ -567,30 +619,34 @@ $('makeBtn').onclick = () => {
 };
 async function makeBook(story, ai){
   const b = { id:'b'+Date.now(), title:localTitle(), hero:Object.assign({},hero), created:Date.now(), pages:[] };
+  let fail = null;
   if (ai){
     show('making');
     try {
       const j = await api('scenes', { story, name:hero.name, pages:pagesWanted });
       b.title = j.title || b.title; b.pages = j.scenes.map(s => ({ text:s.text, art:s.art||'', img:'' }));
-    } catch(e){ toast(errMsg(e.code)); if (e.code === 'code') sSet('storypop_code', null); ai = false; }
+    } catch(e){ fail = e; if (e.code === 'code') sSet('storypop_code', null); ai = false; }
   }
   if (!b.pages.length) b.pages = splitLocal(story, pagesWanted);
   book = b; pageIx = 0; editing = false; await dbPut(b);
   show('book'); renderBook();
+  if (fail) failSheet(fail.code, fail.detail);
   if (ai) drawAll(b);
 }
 async function drawAI(b, i){
   const p = b.pages[i]; p.busy = true; p.err = ''; if (book === b) renderBook();
   let code = '';
   try { const j = await api('image', { hero:heroPrompt(b.hero), art:p.art, text:p.text }); p.img = 'data:image/jpeg;base64,' + j.image; }
-  catch(e){ code = e.code || 'net'; p.err = code; }
+  catch(e){ code = e.code || 'net'; p.err = code; p.errDetail = e.detail || ''; }
   p.busy = false; await dbPut(b); if (book === b && screen === 'book') renderBook();
   return code;
 }
 async function drawAll(b){
-  let next = 0, halt = false;
+  let next = 0, halt = false, shown = false;
   const worker = async () => { while (!halt && next < b.pages.length){ const i = next++; if (b.pages[i].img) continue;
-    const code = await drawAI(b,i); if (code === 'code' || code === 'cap' || code === 'setup'){ halt = true; toast(errMsg(code)); } } };
+    const code = await drawAI(b,i); if (!code) continue;
+    if (['code','cap','setup','sql','nofn','net'].includes(code)) halt = true;
+    if (!shown && code !== 'blocked'){ shown = true; if (code === 'code') sSet('storypop_code', null); failSheet(code, b.pages[i].errDetail); } } };
   await Promise.all([worker(), worker()]);
 }
 
@@ -604,8 +660,9 @@ function parentSheet(after){
       const v = inp.value.trim(); if (!v) return;
       sSet('storypop_code', v);
       try { await api('ping',{}); toast(t('saved')); closeSheet(); if (after) after(); }
-      catch(e){ if (e.code === 'code') sSet('storypop_code', null); toast(errMsg(e.code)); }
+      catch(e){ if (e.code === 'code') sSet('storypop_code', null); toast(errMsg(e.code, e.detail)); }
     });
+    sheetBtn(s,'teal','🩺',t('checkBtn'), () => { const v = inp.value.trim(); if (v) sSet('storypop_code', v); if (!getCode()) return toast(t('checkNeedCode')); checkSheet(); });
     if (getCode()) sheetBtn(s,'soft','🧹',t('codeClear'), () => { sSet('storypop_code', null); closeSheet(); });
     sheetBtn(s,'soft','✖️',t('close'), closeSheet);
   });
@@ -636,7 +693,7 @@ function renderBook(){
   if (src) pic.style.backgroundImage = `url(${src})`;
   else if (isCover) pic.innerHTML = heroSVG(book.hero).replace('<svg','<svg style="height:86%"');
   else if (p.busy) pic.append(el('div','spin'), el('div','',t('picWait')));
-  else pic.append(el('div','big', p.err ? '😵' : '🖼️'), el('div','', p.err ? errMsg(p.err) : t('picNone')));
+  else pic.append(el('div','big', p.err ? '😵' : '🖼️'), el('div','', p.err ? errMsg(p.err, p.errDetail) : t('picNone')));
   const words = el('div','words' + (isCover ? ' title' : ''));
   if (editing){
     const ta = el('textarea'); ta.id = 'editBox'; ta.maxLength = isCover ? 80 : 400; ta.value = isCover ? book.title : p.text; words.append(ta);
