@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PAGE POP: 나만의 홈페이지</title>
+<meta name="description" content="Say what you love and get your own little home page to share with family.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef6ff; --card:#ffffff; --ink:#24304f; --muted:#6f7893; --line:#d9e4f2;
+  --coral:#ff6f61; --teal:#1fa899; --sun:#ffc94d; --sky:#8ecdf5; --grape:#8c6ff0;
+  --head:'Jua','Gowun Dodum',system-ui,sans-serif;
+  --body:'Gowun Dodum',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  background-image:radial-gradient(circle at 10% 6%,#fff6d4 0,transparent 36%),radial-gradient(circle at 94% 96%,#f1e6ff 0,transparent 40%)}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+input,textarea{font-family:inherit;font-size:16px;color:inherit}
+.app{max-width:760px;margin:0 auto;min-height:100%;padding:calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.screen{display:none}.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+.top{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:10px}
+.top h2{font-family:var(--head);font-weight:400;font-size:22px;margin:0;flex:1;text-align:center}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip:active{transform:scale(.97)}
+.spacer{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:18px;
+  font-family:var(--head);font-size:21px;background:var(--coral);color:#fff;box-shadow:0 5px 0 #d6503f;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #d6503f}
+.btn.teal{background:var(--teal);box-shadow:0 5px 0 #15837a}.btn.teal:active{box-shadow:0 1px 0 #15837a}
+.btn.grape{background:var(--grape);box-shadow:0 5px 0 #6a4fcc}.btn.grape:active{box-shadow:0 1px 0 #6a4fcc}
+.btn.soft{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn.soft:active{box-shadow:0 1px 0 var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 6px 18px rgba(30,60,120,.06)}
+.label{font-family:var(--head);font-size:17px;margin:16px 0 8px}
+.label small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:4px}
+.label:first-child{margin-top:0}
+.hint{color:var(--muted);font-size:15px}
+.sub{font-size:14px;color:var(--muted);margin:6px 4px 4px;text-align:center}
+.hero-title{text-align:center;padding:16px 0 4px}
+.hero-title h1{font-family:var(--head);font-weight:400;font-size:46px;line-height:1;margin:0;letter-spacing:1px}
+.hero-title h1 span{color:var(--grape)}
+.hero-title p{margin:8px 0 0;color:var(--muted)}
+.art{display:block;margin:10px auto 14px;width:200px;height:auto}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.how-item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.how-item .n{width:28px;height:28px;border-radius:50%;background:var(--sun);font-family:var(--head);display:flex;align-items:center;justify-content:center}
+.how-item b{font-family:var(--head);font-weight:400;font-size:16px;line-height:1.2}
+.how-item span.d{font-size:13px;color:var(--muted);line-height:1.3}
+@media (max-width:420px){.how{grid-template-columns:1fr}.how-item{flex-direction:row;align-items:flex-start}.how-item .n{flex:none}}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.mine-item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 0 var(--line)}
+.mine-item .thumb{height:92px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.mine-item .ti{padding:8px 10px 10px;font-family:var(--head);font-size:17px;line-height:1.2}
+.mine-item .dt{display:block;font-family:var(--body);font-size:12px;color:var(--muted);margin-top:3px}
+.stepbar{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.stepbar i{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.stepbar i.on{background:var(--teal)}
+.stepbar span{margin-left:6px;white-space:nowrap}
+.name-in{width:100%;min-height:54px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 16px;font-size:20px;font-family:var(--head)}
+.name-in:focus,textarea:focus,.ask-in:focus{outline:3px solid var(--sun);outline-offset:1px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:46px;border-radius:14px;border:2.5px solid var(--line);background:#fff;padding:6px 12px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.opt.sw{width:46px;padding:0;border-radius:50%}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--sun)}
+.opt.multi.on::after{content:'✓';font-weight:700;margin-left:2px}
+.opt .em{font-size:20px}
+.free-in{width:100%;min-height:120px;border-radius:18px;border:2px solid var(--line);background:#fff;padding:12px 14px;font-size:18px;line-height:1.4;resize:vertical}
+.example{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--muted);margin-bottom:8px}
+.mic{width:100%;margin-top:10px;min-height:54px;border-radius:18px;background:var(--sky);font-family:var(--head);font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 0 #5fa9d6}
+.mic.on{background:#ff5d6c;color:#fff;box-shadow:0 5px 0 #c93a48;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{filter:brightness(1.12)}}
+.warn{display:none;background:#fff1d6;border:1.5px solid #ffd592;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px}
+.warn.on{display:block}
+.making{text-align:center;padding:50px 0}
+.wand{font-size:64px;display:inline-block;animation:wig 1s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) translateY(-6px)}}
+.making h2{font-family:var(--head);font-weight:400;font-size:26px;margin:14px 0 4px}
+.bar{height:16px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px auto 6px;max-width:360px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--grape));border-radius:99px;transition:width .4s}
+.pct{font-family:var(--head);font-size:20px}
+.frame-wrap{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 26px rgba(30,60,120,.12)}
+.frame-wrap iframe{display:block;width:100%;height:min(66vh,620px);border:0;background:#fff}
+.frame-wrap.big{position:fixed;inset:0;z-index:25;border-radius:0;border:0}
+.frame-wrap.big iframe{height:100%}
+.frame-wrap .close-big{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:2}
+.frame-wrap.big .close-big{display:inline-flex}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:16px;min-height:64px;padding:8px 4px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tool .em{font-size:22px}
+.tool[disabled]{opacity:.4;pointer-events:none}
+.ask{display:flex;gap:8px;margin-top:14px}
+.ask-in{flex:1;min-width:0;min-height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 14px;font-size:16px}
+.ask .go{flex:none;min-height:52px;padding:0 16px;border-radius:16px;background:var(--grape);color:#fff;font-family:var(--head);font-size:17px;box-shadow:0 4px 0 #6a4fcc}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{background:#f3edff;border-radius:99px;padding:7px 12px;font-size:14px;min-height:38px}
+.saved-box{display:none;margin-top:14px;background:#e9fbf6;border:1.5px solid #a5e6d8;border-radius:16px;padding:12px 14px;font-size:15px}
+.saved-box.on{display:block}
+.saved-box a{color:var(--teal);word-break:break-all;font-weight:700}
+.linkbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:15px;word-break:break-all;margin:10px 0 0;font-weight:700}
+.tip{background:#fff4c9;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px;display:flex;gap:10px;align-items:center}
+.tip p{margin:0;flex:1}
+.tip button{background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+.help-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1.5px dashed var(--line)}
+.help-row:last-of-type{border-bottom:0}
+.help-row .em{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
+.help-row b{display:block;font-family:var(--head);font-weight:400;font-size:17px}
+.help-row span.d{display:block;font-size:15px;color:var(--muted);line-height:1.4}
+.veil{position:fixed;inset:0;background:rgba(36,48,79,.45);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.veil.on{display:flex}
+.sheet{background:var(--paper);border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:760px;max-height:90vh;overflow:auto}
+.sheet h3{font-family:var(--head);font-weight:400;font-size:23px;margin:0 0 6px}
+.sheet .btn{margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;text-align:center;display:none}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- home -->
+  <section class="screen on" id="s-home">
+    <div class="top">
+      <button class="chip" id="parentBtn"><span>⚙️</span><span data-k="grownups"></span></button>
+      <span class="spacer"></span>
+      <button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
+      <button class="chip" id="langBtn"><span>🌐</span><span id="langLabel"></span></button>
+    </div>
+    <div class="hero-title">
+      <h1>PAGE <span>POP</span></h1>
+      <p data-k="tagline"></p>
+    </div>
+    <svg class="art" viewBox="0 0 220 140" aria-hidden="true">
+      <rect x="14" y="14" width="192" height="116" rx="16" fill="#fff" stroke="#24304f" stroke-width="4"/>
+      <path d="M14 42h192" stroke="#24304f" stroke-width="4"/>
+      <circle cx="32" cy="28" r="5" fill="#ff6f61"/><circle cx="48" cy="28" r="5" fill="#ffc94d"/><circle cx="64" cy="28" r="5" fill="#1fa899"/>
+      <rect x="30" y="56" width="92" height="14" rx="7" fill="#8c6ff0"/>
+      <rect x="30" y="78" width="70" height="9" rx="4.5" fill="#d9e4f2"/><rect x="30" y="94" width="80" height="9" rx="4.5" fill="#d9e4f2"/>
+      <circle cx="160" cy="88" r="26" fill="#8ecdf5" stroke="#24304f" stroke-width="4"/>
+      <circle cx="152" cy="84" r="4" fill="#24304f"/><circle cx="168" cy="84" r="4" fill="#24304f"/>
+      <path d="M152 96c5 6 11 6 16 0" stroke="#24304f" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M196 4l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffc94d" stroke="#24304f" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <button class="btn" id="newBtn"><span>✨</span><span data-k="newPage"></span></button>
+    <div class="how" id="how"></div>
+    <div class="label" data-k="mine" style="margin-top:26px"></div>
+    <div class="hint" id="mineEmpty" data-k="mineEmpty"></div>
+    <div class="mine" id="mine"></div>
+    <div class="sub" data-k="privacyNote" style="margin-top:18px"></div>
+  </section>
+
+  <!-- make -->
+  <section class="screen" id="s-make">
+    <div class="top">
+      <button class="chip" data-back><span>←</span><span data-k="back"></span></button>
+      <h2 data-k="makeTitle"></h2><button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
+    </div>
+    <div class="stepbar" data-step="1"></div>
+    <div class="card">
+      <div class="label"><span data-k="nick"></span><small data-k="nickHint"></small></div>
+      <input class="name-in" id="nickIn" maxlength="20" autocomplete="off" data-ph="nickPh">
+      <div class="label"><span data-k="likes"></span><small data-k="pickMany"></small></div><div class="opts" id="optLikes"></div>
+      <div class="label" data-k="color"></div><div class="opts" id="optColor"></div>
+      <div class="label" data-k="theme"></div><div class="opts" id="optTheme"></div>
+      <div class="label"><span data-k="extras"></span><small data-k="pickMany"></small></div><div class="opts" id="optExtras"></div>
+      <div class="label"><span data-k="free"></span><small data-k="optional"></small></div>
+      <div class="example" data-k="freeExample"></div>
+      <textarea class="free-in" id="freeIn" maxlength="600" data-ph="freePh"></textarea>
+      <button class="mic" id="micBtn"><span>🎤</span><span id="micLabel"></span></button>
+      <div class="warn" id="piiWarn" data-k="piiWarn"></div>
+    </div>
+    <button class="btn grape" id="makeBtn" style="margin-top:16px"><span>🪄</span><span data-k="makeIt"></span></button>
+    <div class="sub" data-k="makeNote"></div>
+  </section>
+
+  <!-- making -->
+  <section class="screen" id="s-making">
+    <div class="making">
+      <div class="wand">🪄</div>
+      <h2 data-k="making"></h2>
+      <div class="hint" data-k="makingHint"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="pct" id="pct">0%</div>
+      <button class="chip" id="cancelBtn" style="margin-top:22px"><span>✋</span><span data-k="cancel"></span></button>
+    </div>
+  </section>
+
+  <!-- page -->
+  <section class="screen" id="s-page">
+    <div class="top">
+      <button class="chip" data-back><span>←</span><span data-k="home"></span></button>
+      <span class="spacer"></span>
+      <button class="chip" data-help><span>❓</span><span data-k="help"></span></button>
+    </div>
+    <div class="stepbar" id="pageStep" data-step="2"></div>
+    <div class="tip" id="pageTip"><p data-k="pageTip"></p><button id="pageTipOk" data-k="gotIt"></button></div>
+    <div class="frame-wrap" id="frameWrap">
+      <button class="chip close-big" id="closeBig"><span>←</span><span data-k="smaller"></span></button>
+      <iframe id="frame" title="preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="ask">
+      <input class="ask-in" id="askIn" maxlength="200" autocomplete="off" data-ph="askPh">
+      <button class="go" id="askBtn" data-k="askGo"></button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="tools">
+      <button class="tool" id="bigBtn"><span class="em">🔍</span><span data-k="tBig"></span></button>
+      <button class="tool" id="undoBtn"><span class="em">↩️</span><span data-k="tUndo"></span></button>
+      <button class="tool" id="againBtn"><span class="em">🔄</span><span data-k="tAgain"></span></button>
+      <button class="tool" id="delBtn"><span class="em">🗑️</span><span data-k="tDel"></span></button>
+    </div>
+    <button class="btn teal" id="saveBtn" style="margin-top:14px"><span>💌</span><span id="saveLabel"></span></button>
+    <div class="saved-box" id="savedBox"></div>
+  </section>
+</div>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const FN_URL = 'https://tlpzztuxttsobhqprosk.supabase.co/functions/v1/page-pop';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRscHp6dHV4dHRzb2JocXByb3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2Mzg2NDQsImV4cCI6MjA5MzIxNDY0NH0.gMP2SO2NCnbWbknHMObs11Z8vWH3Wa6_3bAGobV9_GU';
+const VIEW_BASE = location.origin + '/p/?';
+const EXPECT = 11000; // 페이지 한 장의 대략적인 글자 수 (진행 막대용)
+
+const STR = {
+  en: {
+    grownups:'Grown-ups', help:'Help', tagline:'Say what you love and get your very own home page.', newPage:'Make my page',
+    mine:'My pages', mineEmpty:'No pages yet. Tap "Make my page" to start.',
+    privacyNote:'Pages are saved on this device. A page gets a link only when you save it, and only people with the link can see it.',
+    back:'Back', home:'Home', gotIt:'Got it', optional:'(optional)', pickMany:'(pick any)',
+    makeTitle:'What goes on my page?', stepOf:'Step {0} of 3',
+    nick:'Nickname', nickHint:'(not your real name)', nickPh:'Like "Dino Star"',
+    likes:'Things I love', color:'My color', theme:'Decoration', extras:'Fun things',
+    free:'Tell it in your words', freePh:'My page has…', freeExample:'Example: "I want a green page with a T-rex that jumps when I tap it, and a quiz about dinosaurs."',
+    micStart:'Say it out loud', micStop:'Tap when you finish', micNo:'This browser cannot listen. Please type.',
+    piiWarn:'🙈 Phone numbers, addresses, school names and emails will be taken out. Your page never shows them.',
+    makeIt:'Make my page', makeNote:'AI builds it in about a minute. A grown-up sets the family code once.',
+    making:'Building your page…', makingHint:'Drawing, coloring and adding surprises', cancel:'Stop',
+    pageTip:'This is your page! Tap things on it to try them. Want something different? Write it in the box below.',
+    smaller:'Back', askPh:'e.g. Make it more sparkly', askGo:'Change',
+    quick:['More sparkly ✨','Bigger letters','Add an animal friend','Change the colors','Add a quiz'],
+    tBig:'Full screen', tUndo:'Undo', tAgain:'Make again', tDel:'Delete',
+    saveNew:'Save and get a link', saveUpd:'Save changes', savedTitle:'Saved! Here is your link',
+    savedNote:'Only people with this link can see the page. It does not show up in search. Ask a grown-up before you send it.',
+    copy:'Copy link', copied:'Link copied!', share:'Send', open:'Open it',
+    delAsk:'Delete this page?', delAskSaved:'Delete this page? The link will stop working too.', delYes:'Delete', delNo:'Keep it', deleted:'Deleted.',
+    needSome:'Pick something you love or tell a little about your page.', needAsk:'Write what to change.',
+    codeTitle:'Grown-up settings', codeHint:'Making a page with AI costs a little money, so it is locked with a family code. If you set a code for STORY POP, the same code works here. It stays on this device only.',
+    codePh:'Family code', codeSave:'Save', codeClear:'Remove code', close:'Close', saved:'Saved!',
+    eCode:'The family code is not right.', eCap:'Today\'s limit is used up. Please try again tomorrow.',
+    eSetup:'The page maker is not set up yet. Grown-ups: add {0} in Supabase.', eAiKey:'The Claude key is not right. Grown-ups: check ANTHROPIC_API_KEY.',
+    eAi:'The AI is busy right now. Please try again in a moment.', eNet:'Could not reach the page maker. Check the internet and try again.',
+    eBlocked:'That is not something we can put on a kids\' page. Try something else!', eCut:'The page got cut off. Please tap "Make again".',
+    eShort:'Tell a little more first.', eNone:'This page could not be found.',
+    piiDone:'Personal details were taken out to keep you safe.',
+    steps:[['Pick and tell','What you love, colors and fun things'],['AI builds it','Try it and ask for changes'],['Share with family','Save to get a link']],
+    helpTitle:{home:'How PAGE POP works',make:'Choosing what goes on your page',page:'Your page'},
+    helpItems:{
+      home:[['⚙️','Grown-ups','A grown-up types the family code here once. It turns on the AI page maker.'],['📚','My pages','Pages stay on this device. Tap one to open, change or share it.'],['🔒','Safety','Pages never show phone numbers, addresses or schools. Links are not in search and have no comments.']],
+      make:[['🙂','Nickname','Use a fun nickname, not your real name.'],['💛','Things I love','Tap as many as you like. They will be on your page.'],['🎨','Color and decoration','Pick one of each.'],['🎈','Fun things','Pick the surprises you want, like a quiz or a button that makes a sound.'],['🎤','Your words','Say it out loud or type it. Anything you imagine is okay.']],
+      page:[['👆','Try it','Your page is live. Tap and play with it.'],['✏️','Change','Write what to change and tap Change. Or tap a quick idea.'],['↩️','Undo','Goes back to the version before the last change.'],['🔄','Make again','Builds a brand new page from the same choices.'],['💌','Save','Saves the page and makes a link a grown-up can send to family.'],['🗑️','Delete','Removes the page from this device, and the link stops working.']]
+    },
+    likeList:{dino:['🦖','Dinosaurs'],space:['🚀','Space'],cat:['🐱','Cats'],dog:['🐶','Dogs'],soccer:['⚽','Soccer'],drawing:['🖍️','Drawing'],music:['🎵','Music'],ocean:['🐠','Ocean'],flowers:['🌸','Flowers'],robots:['🤖','Robots'],cooking:['🧁','Baking'],cars:['🚗','Cars'],unicorn:['🦄','Unicorns'],bugs:['🐞','Bugs']},
+    colorList:{red:'Red',orange:'Orange',yellow:'Yellow',green:'Green',blue:'Blue',purple:'Purple',pink:'Pink',rainbow:'Rainbow'},
+    themeList:{stars:['🌙','Night sky'],jungle:['🌴','Jungle'],sea:['🌊','Under the sea'],clouds:['☁️','Clouds'],candy:['🍭','Candy land'],space:['🪐','Outer space']},
+    extraList:{quiz:['❓','Quiz'],tap:['👆','Tap to move'],sound:['🔔','Sound buttons'],falling:['⭐','Falling stars'],ranking:['🏆','My top 3'],mood:['😊','Today\'s mood']}
+  },
+  ko: {
+    grownups:'어른 설정', help:'도움말', tagline:'좋아하는 걸 말하면 나만의 홈페이지가 생겨요.', newPage:'내 페이지 만들기',
+    mine:'내 페이지', mineEmpty:'아직 페이지가 없어요. 위의 "내 페이지 만들기"를 눌러 시작해요.',
+    privacyNote:'페이지는 이 기기에 저장돼요. 저장할 때만 링크가 생기고, 링크를 아는 사람만 볼 수 있어요.',
+    back:'뒤로', home:'처음으로', gotIt:'알겠어요', optional:'(안 써도 돼요)', pickMany:'(여러 개 골라도 돼요)',
+    makeTitle:'내 페이지에 뭐가 들어갈까?', stepOf:'3단계 중 {0}단계',
+    nick:'별명', nickHint:'(진짜 이름 말고)', nickPh:'예: 공룡별',
+    likes:'내가 좋아하는 것', color:'내 색', theme:'꾸미기', extras:'재미있는 것',
+    free:'내 말로 들려주기', freePh:'내 페이지에는…', freeExample:'예: "초록색 페이지에 누르면 점프하는 티라노가 있고, 공룡 퀴즈도 있었으면 좋겠어."',
+    micStart:'말로 들려주기', micStop:'다 말했으면 누르기', micNo:'이 브라우저는 듣기가 안 돼요. 글로 써 주세요.',
+    piiWarn:'🙈 전화번호·주소·학교 이름·이메일은 빼고 만들어요. 페이지에는 나오지 않아요.',
+    makeIt:'내 페이지 만들기', makeNote:'AI가 1분쯤 걸려 만들어요. 가족 코드는 어른이 한 번만 넣어 주면 돼요.',
+    making:'페이지를 만드는 중…', makingHint:'그림 그리고, 색칠하고, 깜짝 선물을 넣고 있어요', cancel:'멈추기',
+    pageTip:'내 페이지가 나왔어요! 이것저것 눌러 보세요. 바꾸고 싶은 게 있으면 아래 칸에 써 주세요.',
+    smaller:'작게', askPh:'예: 더 반짝반짝하게 해 줘', askGo:'바꾸기',
+    quick:['더 반짝반짝하게 ✨','글씨 더 크게','동물 친구 하나 더','색 바꿔 줘','퀴즈 넣어 줘'],
+    tBig:'크게 보기', tUndo:'되돌리기', tAgain:'다시 만들기', tDel:'지우기',
+    saveNew:'저장하고 링크 만들기', saveUpd:'바꾼 것 저장하기', savedTitle:'저장했어요! 내 링크예요',
+    savedNote:'링크를 아는 사람만 볼 수 있고, 검색에는 나오지 않아요. 보내기 전에 어른에게 물어보세요.',
+    copy:'링크 복사', copied:'링크를 복사했어요!', share:'보내기', open:'열어 보기',
+    delAsk:'이 페이지를 지울까요?', delAskSaved:'이 페이지를 지울까요? 보낸 링크도 더 이상 열리지 않아요.', delYes:'지우기', delNo:'그냥 둘래요', deleted:'지웠어요.',
+    needSome:'좋아하는 걸 하나 고르거나, 페이지 얘기를 조금 들려주세요.', needAsk:'무엇을 바꿀지 써 주세요.',
+    codeTitle:'어른 설정', codeHint:'AI로 페이지를 만들 때 비용이 조금 들어서 가족 코드로 잠가 두었어요. STORY POP에 정한 코드가 있으면 같은 코드를 쓰면 돼요. 코드는 이 기기에만 저장돼요.',
+    codePh:'가족 코드', codeSave:'저장', codeClear:'코드 지우기', close:'닫기', saved:'저장했어요!',
+    eCode:'가족 코드가 맞지 않아요.', eCap:'오늘 만들 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.',
+    eSetup:'페이지 만들기가 아직 준비되지 않았어요. 어른: Supabase에 {0}을(를) 넣어 주세요.', eAiKey:'Claude 키가 맞지 않아요. 어른: ANTHROPIC_API_KEY를 확인해 주세요.',
+    eAi:'AI가 지금 바빠요. 조금 뒤에 다시 해 주세요.', eNet:'페이지 만들기에 닿지 않았어요. 인터넷을 확인하고 다시 해 주세요.',
+    eBlocked:'아이들 페이지에는 넣을 수 없는 내용이에요. 다른 걸로 해 볼까요?', eCut:'페이지가 중간에 끊겼어요. "다시 만들기"를 눌러 주세요.',
+    eShort:'조금 더 들려주세요.', eNone:'이 페이지를 찾을 수 없어요.',
+    piiDone:'안전을 위해 개인정보는 빼고 만들었어요.',
+    steps:[['고르고 말하기','좋아하는 것, 색, 재미있는 것'],['AI가 만들기','눌러 보고 바꿔 달라고 하기'],['가족에게 보내기','저장하면 링크가 생겨요']],
+    helpTitle:{home:'PAGE POP은 이렇게 해요',make:'페이지에 넣을 것 고르기',page:'내 페이지'},
+    helpItems:{
+      home:[['⚙️','어른 설정','어른이 가족 코드를 한 번 넣는 곳이에요. AI 페이지 만들기가 켜져요.'],['📚','내 페이지','만든 페이지는 이 기기에 남아요. 눌러서 열고, 고치고, 보낼 수 있어요.'],['🔒','안전','페이지에는 전화번호·주소·학교가 나오지 않아요. 링크는 검색에 안 나오고 댓글도 없어요.']],
+      make:[['🙂','별명','진짜 이름 대신 재미있는 별명을 써요.'],['💛','좋아하는 것','마음껏 골라요. 내 페이지에 나와요.'],['🎨','색과 꾸미기','하나씩 골라요.'],['🎈','재미있는 것','퀴즈나 소리 나는 단추처럼 넣고 싶은 깜짝 선물을 골라요.'],['🎤','내 말로','말로 하거나 글로 써요. 상상하는 건 뭐든 좋아요.']],
+      page:[['👆','눌러 보기','페이지가 진짜로 움직여요. 눌러 보고 놀아 보세요.'],['✏️','바꾸기','바꾸고 싶은 걸 쓰고 바꾸기를 눌러요. 아래 아이디어를 눌러도 돼요.'],['↩️','되돌리기','방금 바꾸기 전으로 돌아가요.'],['🔄','다시 만들기','같은 고른 것으로 새 페이지를 만들어요.'],['💌','저장','페이지를 저장하고, 어른이 가족에게 보낼 링크를 만들어요.'],['🗑️','지우기','이 기기에서 지우고, 링크도 더 이상 안 열려요.']]
+    },
+    likeList:{dino:['🦖','공룡'],space:['🚀','우주'],cat:['🐱','고양이'],dog:['🐶','강아지'],soccer:['⚽','축구'],drawing:['🖍️','그림 그리기'],music:['🎵','음악'],ocean:['🐠','바다'],flowers:['🌸','꽃'],robots:['🤖','로봇'],cooking:['🧁','베이킹'],cars:['🚗','자동차'],unicorn:['🦄','유니콘'],bugs:['🐞','곤충']},
+    colorList:{red:'빨강',orange:'주황',yellow:'노랑',green:'초록',blue:'파랑',purple:'보라',pink:'분홍',rainbow:'무지개'},
+    themeList:{stars:['🌙','밤하늘'],jungle:['🌴','정글'],sea:['🌊','바닷속'],clouds:['☁️','구름 하늘'],candy:['🍭','사탕 나라'],space:['🪐','우주']},
+    extraList:{quiz:['❓','퀴즈'],tap:['👆','누르면 움직이기'],sound:['🔔','소리 나는 단추'],falling:['⭐','떨어지는 별'],ranking:['🏆','좋아하는 것 순위'],mood:['😊','오늘의 기분']}
+  }
+};
+const COLOR_HEX = {red:'#ef5a4c',orange:'#ff9c3f',yellow:'#ffc94d',green:'#3fae6a',blue:'#4a8fe0',purple:'#9a6be0',pink:'#f58bb5',rainbow:'conic-gradient(#ef5a4c,#ffc94d,#3fae6a,#4a8fe0,#9a6be0,#ef5a4c)'};
+const THUMB_BG = {red:'#ffe1dc',orange:'#ffe9d2',yellow:'#fff3c9',green:'#dff5e6',blue:'#dfeeff',purple:'#ece4ff',pink:'#ffe4ef',rainbow:'#f3edff'};
+
+const $ = id => document.getElementById(id);
+function sGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function sSet(k,v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+let lang = sGet('pagepop_lang') || sGet('storypop_lang') || ((navigator.language||'').toLowerCase().startsWith('ko') ? 'ko' : 'en');
+const t = k => (STR[lang][k] !== undefined ? STR[lang][k] : STR.en[k]);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/* ---------- state ---------- */
+let pick = { nick:'', likes:[], color:'green', theme:'', extras:[], free:'' };
+try { const p = JSON.parse(sGet('pagepop_pick')||'null'); if (p) pick = Object.assign(pick, p, { free:'' }); } catch(e){}
+let pages = [];
+try { pages = JSON.parse(sGet('pagepop_pages')||'[]') || []; } catch(e){ pages = []; }
+let cur = null;          // 지금 보는 페이지
+let screen = 'home';
+let ctrl = null;         // 만들기 멈추기용
+const BACK = { make:'home', page:'home', making:'' };
+
+function savePages(){ if (!sSet('pagepop_pages', JSON.stringify(pages))) toast(lang === 'ko' ? '이 기기에 저장할 자리가 모자라요. 안 쓰는 페이지를 지워 주세요.' : 'This device is out of space. Please delete pages you do not need.'); }
+
+/* ---------- ui basics ---------- */
+let toastTimer;
+function toast(msg){ const o = $('toast'); o.textContent = msg; o.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>o.classList.remove('on'), 3600); }
+function show(name){
+  if (screen === 'make' && name !== 'make') stopMic();
+  screen = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-'+name));
+  window.scrollTo(0,0);
+  if (name === 'home') renderMine();
+}
+function goBack(){
+  if (document.querySelector('.veil.on')) return closeSheet();
+  if ($('frameWrap').classList.contains('big')) return setBig(false);
+  const to = BACK[screen]; if (to) show(to);
+}
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
+/* 왼쪽 가장자리에서 오른쪽으로 밀면 뒤로 */
+let sw = null;
+document.addEventListener('touchstart', e => { const p = e.touches[0]; sw = p.clientX < 28 ? {x:p.clientX,y:p.clientY} : null; }, {passive:true});
+document.addEventListener('touchend', e => { if (!sw) return; const p = e.changedTouches[0]; if (p.clientX - sw.x > 70 && Math.abs(p.clientY - sw.y) < 60) goBack(); sw = null; }, {passive:true});
+function openSheet(build){ const s = $('sheet'); s.textContent = ''; build(s); $('veil').classList.add('on'); }
+function closeSheet(){ $('veil').classList.remove('on'); }
+$('veil').addEventListener('click', e => { if (e.target === $('veil')) closeSheet(); });
+function sheetBtn(parent, cls, em, text, fn){ const b = el('button','btn '+cls); b.append(el('span','',em), el('span','',text)); b.onclick = fn; parent.append(b); return b; }
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = lang === 'ko' ? 'PAGE POP: 나만의 홈페이지' : 'PAGE POP: My Own Home Page';
+  document.querySelectorAll('[data-k]').forEach(e => e.textContent = t(e.getAttribute('data-k')));
+  document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.getAttribute('data-ph')));
+  $('langLabel').textContent = lang === 'ko' ? 'English' : '한글';
+  $('micLabel').textContent = t(listening ? 'micStop' : 'micStart');
+  document.querySelectorAll('.stepbar').forEach(drawStep);
+  const how = $('how'); how.textContent = '';
+  t('steps').forEach((st,i) => { const it = el('div','how-item'), tx = el('div'); tx.append(el('b','',st[0]), el('span','d',st[1])); it.append(el('span','n',String(i+1)), tx); how.append(it); });
+  const q = $('quick'); q.textContent = '';
+  t('quick').forEach(x => { const b = el('button','',x); b.onclick = () => { $('askIn').value = x.replace(/\s*✨$/,''); doEdit(); }; q.append(b); });
+  buildOptions(); renderMine(); if (cur) renderSaved();
+}
+function drawStep(b){ b.textContent = ''; const n = +b.dataset.step;
+  for (let i = 1; i <= 3; i++) b.append(el('i', i <= n ? 'on' : '')); b.append(el('span','',t('stepOf').replace('{0}', n))); }
+function helpRow(parent, em, title, desc){ const r = el('div','help-row'), tx = el('div'); tx.append(el('b','',title), el('span','d',desc)); r.append(el('span','em',em), tx); parent.append(r); }
+function helpSheet(name, first){
+  const items = t('helpItems')[name]; if (!items) return;
+  openSheet(s => {
+    s.append(el('h3','',t('helpTitle')[name]));
+    if (name === 'home') t('steps').forEach((st,i) => helpRow(s, String(i+1), st[0], st[1]));
+    items.forEach(it => helpRow(s, it[0], it[1], it[2]));
+    sheetBtn(s, first ? 'grape' : 'soft', '👍', t('gotIt'), closeSheet);
+  });
+}
+document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => helpSheet(screen));
+$('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; sSet('pagepop_lang', lang); applyLang(); };
+
+/* ---------- choices ---------- */
+function optGroup(id, map, render, isOn, toggle){
+  const box = $(id); box.textContent = '';
+  Object.keys(map).forEach(k => { const b = el('button','opt'); render(b,k,map[k]); if (isOn(k)) b.classList.add('on'); b.onclick = () => { toggle(k); buildOptions(); }; box.append(b); });
+}
+function flip(arr, k, max){ const i = arr.indexOf(k); if (i >= 0) arr.splice(i,1); else if (arr.length < max) arr.push(k); else toast(lang === 'ko' ? `${max}개까지 고를 수 있어요` : `You can pick up to ${max}`); }
+function buildOptions(){
+  optGroup('optLikes', t('likeList'), (b,k,v)=>{ b.classList.add('multi'); b.append(el('span','em',v[0]), el('span','',v[1])); }, k => pick.likes.includes(k), k => flip(pick.likes,k,6));
+  optGroup('optColor', t('colorList'), (b,k,v)=>{ b.classList.add('sw'); b.style.background = COLOR_HEX[k]; b.setAttribute('aria-label',v); b.title = v; }, k => pick.color === k, k => pick.color = k);
+  optGroup('optTheme', t('themeList'), (b,k,v)=>{ b.append(el('span','em',v[0]), el('span','',v[1])); }, k => pick.theme === k, k => pick.theme = pick.theme === k ? '' : k);
+  optGroup('optExtras', t('extraList'), (b,k,v)=>{ b.classList.add('multi'); b.append(el('span','em',v[0]), el('span','',v[1])); }, k => pick.extras.includes(k), k => flip(pick.extras,k,4));
+}
+
+/* ---------- 개인정보 미리 알기 (서버가 한 번 더 지움) ---------- */
+const PII = [/[\w.+-]+@[\w-]+\.[\w.-]+/, /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3,4}[\s.-]?\d{4}\b/, /\b\d{1,5}\s+(?:[A-Za-z0-9.]+\s){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr)\b/i,
+  /[가-힣0-9]+(?:로|길)\s?\d+/, /(?:초등학교|중학교|고등학교|유치원|어린이집|학교)/, /\b(?:Elementary|Middle|High|Primary)\s?School\b/i, /\b(?:P\.?S\.?|I\.?S\.?)\s?\d{1,3}\b/, /\b\d{5}\b/];
+const hasPII = s => PII.some(re => re.test(s));
+function checkPII(){ $('piiWarn').classList.toggle('on', hasPII($('freeIn').value + ' ' + $('nickIn').value)); }
+$('freeIn').addEventListener('input', checkPII); $('nickIn').addEventListener('input', checkPII);
+
+/* ---------- mic ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function stopMic(){ if (rec) { try { rec.stop(); } catch(e){} } listening = false; $('micBtn').classList.remove('on'); $('micLabel').textContent = t('micStart'); }
+$('micBtn').onclick = () => {
+  if (!SR) return toast(t('micNo'));
+  if (listening) return stopMic();
+  rec = new SR(); rec.lang = lang === 'ko' ? 'ko-KR' : 'en-US'; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) {
+    const box = $('freeIn'), add = e.results[i][0].transcript.trim(); if (add) box.value = (box.value ? box.value.trimEnd() + ' ' : '') + add; checkPII(); } };
+  rec.onend = () => { if (listening) { try { rec.start(); } catch(e){ stopMic(); } } };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopMic(); toast(t('micNo')); } };
+  try { rec.start(); listening = true; $('micBtn').classList.add('on'); $('micLabel').textContent = t('micStop'); } catch(e){ toast(t('micNo')); }
+};
+
+/* ---------- server ---------- */
+const getCode = () => sGet('pagepop_code') || sGet('storypop_code') || '';
+function errMsg(e){
+  const c = e && e.code;
+  if (c === 'setup') return t('eSetup').replace('{0}', (e.missing && e.missing.length ? e.missing.join(', ') : 'ANTHROPIC_API_KEY'));
+  return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone') })[c] || t('eNet');
+}
+function fail(code, extra){ const er = new Error(code); er.code = code; if (extra) Object.assign(er, extra); return er; }
+async function api(action, payload){
+  let r, j = null;
+  try {
+    r = await fetch(FN_URL, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
+      body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
+    j = await r.json().catch(()=>null);
+  } catch(e){ throw fail('net'); }
+  if (!r.ok || !j || !j.ok) throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing });
+  return j;
+}
+// 만들기·고치기: 글자가 흘러 들어오는 대로 받는다
+async function streamApi(action, payload, onLen){
+  let r;
+  ctrl = new AbortController();
+  try {
+    r = await fetch(FN_URL, { method:'POST', signal: ctrl.signal, headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
+      body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
+  } catch(e){ throw fail(e.name === 'AbortError' ? 'abort' : 'net'); }
+  const type = r.headers.get('content-type') || '';
+  if (!r.ok || type.includes('application/json')){
+    const j = await r.json().catch(()=>null);
+    throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing });
+  }
+  const scrubbed = r.headers.get('x-pp-scrubbed') === '1';
+  const reader = r.body.getReader(), dec = new TextDecoder(); let text = '';
+  try {
+    for (;;){ const { done, value } = await reader.read(); if (done) break; text += dec.decode(value, { stream:true }); onLen(text.length); }
+  } catch(e){ throw fail(e.name === 'AbortError' ? 'abort' : 'cut'); }
+  if (text.includes('<!--BLOCKED-->')) throw fail('blocked');
+  const a = text.search(/<!DOCTYPE html|<html/i), z = text.toLowerCase().lastIndexOf('</html>');
+  if (a < 0 || z < 0) throw fail(text.includes('<!--ERROR-->') ? 'ai' : 'cut');
+  return { html: text.slice(a, z + 7), scrubbed };
+}
+
+/* ---------- 안전하게 띄우기 ----------
+   만든 페이지는 다른 게임·로그인 정보와 분리된 틀(sandbox, allow-scripts 만) 안에서만 돌고,
+   맨 앞의 보안 규칙(CSP) 때문에 바깥으로 아무것도 보내거나 불러오지 못한다. */
+const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
+function harden(raw){
+  let h = String(raw).replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi, '');
+  h = h.replace(/<(iframe|object|embed|form|link|base)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
+  return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + CSP) : CSP + h;
+}
+function showFrame(html){ $('frame').srcdoc = harden(html); }
+
+/* ---------- making ---------- */
+function setPct(n){ const p = Math.min(97, Math.round(n / EXPECT * 100)); $('barFill').style.width = p + '%'; $('pct').textContent = p + '%'; }
+$('cancelBtn').onclick = () => { if (ctrl) ctrl.abort(); };
+function needCode(next){ if (getCode()) return false; parentSheet(next); return true; }
+
+async function doMake(again){
+  if (!again){
+    pick.nick = $('nickIn').value.trim(); pick.free = $('freeIn').value.trim();
+    if (!pick.likes.length && pick.free.length < 4) return toast(t('needSome'));
+    sSet('pagepop_pick', JSON.stringify(Object.assign({}, pick, { free:'' })));
+  }
+  const choice = again ? cur.choice : JSON.parse(JSON.stringify(pick));
+  if (needCode(() => doMake(again))) return;
+  stopMic(); setPct(0); const from = screen; show('making');
+  const L = t('likeList'), C = STR.en.colorList, TH = STR.en.themeList, EX = STR.en.extraList;
+  try {
+    const out = await streamApi('make', {
+      nick: choice.nick, free: choice.free,
+      likes: choice.likes.map(k => (STR.en.likeList[k]||[])[1]).filter(Boolean),
+      color: C[choice.color] || '', theme: (TH[choice.theme]||[])[1] || '',
+      extras: choice.extras.map(k => (EX[k]||[])[1]).filter(Boolean)
+    }, setPct);
+    setPct(EXPECT);
+    if (again && cur){ cur.history = (cur.history||[]).concat(cur.html).slice(-5); cur.html = out.html; cur.updated = Date.now(); cur.dirty = true; }
+    else {
+      cur = { lid: Date.now().toString(36) + Math.random().toString(36).slice(2,6), title: (choice.nick || (lang === 'ko' ? '나' : 'My')) + (lang === 'ko' ? '의 홈페이지' : '\'s Page'),
+        html: out.html, choice, color: choice.color, emoji: choice.likes.length ? L[choice.likes[0]][0] : '✨', created: Date.now(), updated: Date.now(), history: [], dirty: true };
+      pages.unshift(cur);
+    }
+    savePages(); openPage(cur, true);
+    if (out.scrubbed) toast(t('piiDone'));
+  } catch(e){
+    show(from === 'making' ? 'make' : from);
+    if (e.code !== 'abort') toast(errMsg(e));
+    if (e.code === 'code') sSet('pagepop_code', null);
+  }
+}
+$('makeBtn').onclick = () => doMake(false);
+$('againBtn').onclick = () => doMake(true);
+
+/* ---------- page ---------- */
+function openPage(p, fresh){
+  cur = p; show('page'); showFrame(p.html);
+  $('pageTip').style.display = sGet('pagepop_tip') ? 'none' : '';
+  renderSaved();
+}
+$('pageTipOk').onclick = () => { sSet('pagepop_tip','1'); $('pageTip').style.display = 'none'; };
+function renderSaved(){
+  if (!cur) return;
+  $('saveLabel').textContent = t(cur.id ? 'saveUpd' : 'saveNew');
+  $('saveBtn').disabled = !!cur.id && !cur.dirty;
+  $('undoBtn').disabled = !(cur.history && cur.history.length);
+  const st = $('pageStep'); st.dataset.step = cur.id ? 3 : 2; drawStep(st);
+  const box = $('savedBox'); box.textContent = '';
+  box.classList.toggle('on', !!cur.id);
+  if (cur.id){
+    const url = VIEW_BASE + cur.id;
+    box.append(el('b','',t('savedTitle')));
+    const lk = el('div','linkbox', url); box.append(lk);
+    box.append(el('div','sub', t('savedNote')));
+    const r = el('div','row'); r.style.marginTop = '8px';
+    const c = el('button','chip'); c.append(el('span','','📋'), el('span','',t('copy'))); c.onclick = () => copyLink(url);
+    const s = el('button','chip'); s.append(el('span','','📤'), el('span','',t('share'))); s.onclick = () => shareLink(url);
+    const o = el('a','chip'); o.href = url; o.target = '_blank'; o.rel = 'noopener noreferrer'; o.append(el('span','','🔗'), el('span','',t('open')));
+    r.append(c, s, o); box.append(r);
+  }
+}
+async function copyLink(url){ try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch(e){ toast(url); } }
+async function shareLink(url){ if (navigator.share){ try { await navigator.share({ title: cur.title, url }); } catch(e){} } else copyLink(url); }
+
+async function doEdit(){
+  const ask = $('askIn').value.trim(); if (!ask) return toast(t('needAsk'));
+  if (needCode(doEdit)) return;
+  setPct(0); show('making');
+  try {
+    const out = await streamApi('edit', { html: cur.html, ask }, setPct);
+    cur.history = (cur.history||[]).concat(cur.html).slice(-5); cur.html = out.html; cur.updated = Date.now(); cur.dirty = true;
+    $('askIn').value = ''; savePages(); openPage(cur);
+    if (out.scrubbed) toast(t('piiDone'));
+  } catch(e){ openPage(cur); if (e.code !== 'abort') toast(errMsg(e)); if (e.code === 'code') sSet('pagepop_code', null); }
+}
+$('askBtn').onclick = doEdit;
+$('askIn').addEventListener('keydown', e => { if (e.key === 'Enter') doEdit(); });
+$('undoBtn').onclick = () => { if (!cur.history || !cur.history.length) return; cur.html = cur.history.pop(); cur.dirty = true; savePages(); showFrame(cur.html); renderSaved(); };
+function setBig(on){ $('frameWrap').classList.toggle('big', on); document.body.style.overflow = on ? 'hidden' : ''; }
+$('bigBtn').onclick = () => setBig(true);
+$('closeBig').onclick = () => setBig(false);
+
+$('saveBtn').onclick = async () => {
+  if (needCode(() => $('saveBtn').onclick())) return;
+  $('saveBtn').disabled = true;
+  try {
+    const j = await api('save', { html: cur.html, title: cur.title, id: cur.id || '', key: cur.key || '' });
+    cur.id = j.id; cur.key = j.key; cur.dirty = false; savePages(); renderSaved(); toast(t('saved'));
+  } catch(e){ toast(errMsg(e)); if (e.code === 'code') sSet('pagepop_code', null); renderSaved(); }
+};
+$('delBtn').onclick = () => openSheet(s => {
+  s.append(el('h3','',t(cur.id ? 'delAskSaved' : 'delAsk')));
+  sheetBtn(s,'','🗑️',t('delYes'), async () => {
+    closeSheet();
+    if (cur.id){ try { await api('delete', { id: cur.id, key: cur.key }); } catch(e){ return toast(errMsg(e)); } }
+    pages = pages.filter(p => p.lid !== cur.lid); savePages(); cur = null; show('home'); toast(t('deleted'));
+  });
+  sheetBtn(s,'soft','🙂',t('delNo'), closeSheet);
+});
+
+/* ---------- home ---------- */
+function renderMine(){
+  const box = $('mine'); box.textContent = '';
+  $('mineEmpty').style.display = pages.length ? 'none' : '';
+  pages.forEach(p => {
+    const it = el('button','mine-item'), th = el('div','thumb', p.emoji || '✨');
+    th.style.background = THUMB_BG[p.color] || '#f3edff';
+    const ti = el('div','ti', p.title); ti.append(el('span','dt', new Date(p.updated || p.created).toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US') + (p.id ? ' · 🔗' : '')));
+    it.append(th, ti); it.onclick = () => openPage(p); box.append(it);
+  });
+}
+$('newBtn').onclick = () => { $('nickIn').value = pick.nick || ''; $('freeIn').value = ''; checkPII(); buildOptions(); show('make'); };
+
+/* ---------- grown-ups ---------- */
+function parentSheet(after){
+  openSheet(s => {
+    s.append(el('h3','',t('codeTitle')), el('div','hint',t('codeHint')));
+    const inp = el('input','name-in'); inp.type = 'password'; inp.placeholder = t('codePh'); inp.autocomplete = 'off'; inp.maxLength = 100; inp.style.marginTop = '12px';
+    s.append(inp);
+    sheetBtn(s,'grape','✅',t('codeSave'), async () => {
+      const v = inp.value.trim(); if (!v) return;
+      sSet('pagepop_code', v);
+      try { await api('ping',{}); toast(t('saved')); closeSheet(); if (after) after(); }
+      catch(e){ if (e.code === 'code') sSet('pagepop_code', null); toast(errMsg(e)); }
+    });
+    if (sGet('pagepop_code')) sheetBtn(s,'soft','🧹',t('codeClear'), () => { sSet('pagepop_code', null); closeSheet(); });
+    sheetBtn(s,'soft','✖️',t('close'), closeSheet);
+  });
+}
+$('parentBtn').onclick = () => parentSheet();
+
+applyLang();
+if (!sGet('pagepop_intro')){ sSet('pagepop_intro','1'); helpSheet('home', true); }
+</script>
+</body>
+</html>
