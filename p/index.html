@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PAGE POP</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+html,body{margin:0;height:100%;background:#eef6ff;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;color:#24304f}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+.msg{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;gap:10px}
+.msg .big{font-size:56px}
+.msg a{color:#8c6ff0;font-weight:700}
+.badge{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(36,48,79,.82);color:#fff;font-size:12px;padding:6px 10px;border-radius:99px;text-decoration:none;display:none;z-index:2}
+.spin{width:40px;height:40px;border-radius:50%;border:5px solid #d9e4f2;border-top-color:#8c6ff0;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"><div class="spin"></div></div>
+<iframe id="frame" title="PAGE POP" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<a class="badge" id="badge" href="/page-pop/">PAGE POP ✨</a>
+<script>
+'use strict';
+// 가족에게 받은 PAGE POP 링크를 여는 곳. 주소 예: game.mybumo.com/p/?sunny-otter-482
+// 페이지는 다른 게임·로그인 정보와 분리된 틀(sandbox) 안에서만 돌고, 바깥으로 아무것도 보내지 못한다.
+const FN_URL = 'https://tlpzztuxttsobhqprosk.supabase.co/functions/v1/page-pop';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRscHp6dHV4dHRzb2JocXByb3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2Mzg2NDQsImV4cCI6MjA5MzIxNDY0NH0.gMP2SO2NCnbWbknHMObs11Z8vWH3Wa6_3bAGobV9_GU';
+const ko = (navigator.language || '').toLowerCase().startsWith('ko');
+const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
+function harden(raw){
+  let h = String(raw).replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi, '');
+  h = h.replace(/<(iframe|object|embed|form|link|base)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
+  return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + CSP) : CSP + h;
+}
+function say(big, text){
+  const m = document.getElementById('msg'); m.textContent = '';
+  const b = document.createElement('div'); b.className = 'big'; b.textContent = big;
+  const p = document.createElement('div'); p.textContent = text;
+  const a = document.createElement('a'); a.href = '/page-pop/'; a.textContent = ko ? '나도 페이지 만들기' : 'Make my own page';
+  m.append(b, p, a);
+}
+(async () => {
+  const id = decodeURIComponent(location.search.slice(1)).split('&')[0].trim().toLowerCase();
+  if (!/^[a-z]+-[a-z]+-\d{3}$/.test(id)) return say('🔎', ko ? '페이지 주소가 맞지 않아요.' : 'This page link does not look right.');
+  try {
+    const r = await fetch(FN_URL, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON }, body: JSON.stringify({ action:'get', id }) });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) return say('🫥', ko ? '이 페이지를 찾을 수 없어요. 지워졌거나 주소가 틀렸을 수 있어요.' : 'This page could not be found. It may have been deleted.');
+    if (j.title) document.title = j.title + ' · PAGE POP';
+    const f = document.getElementById('frame');
+    f.srcdoc = harden(j.html); f.style.display = 'block';
+    document.getElementById('msg').style.display = 'none';
+    document.getElementById('badge').style.display = 'block';
+  } catch(e){
+    say('📡', ko ? '페이지를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.' : 'Could not load the page. Check the internet and try again.');
+  }
+})();
+</script>
+</body>
+</html>
