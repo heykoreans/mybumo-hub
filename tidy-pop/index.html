@@ -244,6 +244,14 @@ body.times-open{overflow:hidden}
 .pill.on{border:2px solid var(--star);background:var(--soft-star);color:var(--star-ink)}
 .btn{background:var(--sky);color:#fff;padding:12px 16px;font-family:var(--display);font-size:17px;min-height:48px;white-space:normal;line-height:1.25;overflow-wrap:break-word}
 .btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.quick-row{display:flex;flex-wrap:wrap;gap:8px}
+.quick-chip{font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border-radius:999px;border:2px solid var(--star);background:var(--soft-star);color:var(--star-ink);font-size:15px;position:relative}
+.quick-chip b{font-family:var(--display);font-size:17px;white-space:nowrap}
+.quick-chip span{overflow-wrap:anywhere;text-align:left}
+.quick-chip.minus{border-color:var(--line);background:var(--card);color:var(--ink)}
+.quick-chip.editing{border-style:dashed}
+.quick-chip i{font-style:normal;font-weight:900;color:#c0392b;margin-left:2px}
+.quick-chip:active{transform:scale(.96)}
 .btn.star{background:var(--star);color:#3a2a00}
 .btn:disabled{opacity:.45;cursor:default}
 .top-bar{position:fixed;top:0;left:0;right:0;z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
@@ -675,6 +683,9 @@ const STR = {
     redeemDesc:'별 {0}개를 사용해요. 부모님 비밀번호를 입력해 주세요.',
     adjustHead:'별 조정', rewardHead:'보상 목록', pinHead:'비밀번호 변경',
     adjPh:'예: 5 또는 -3', reasonPh:'이유 (예: 칭찬 보너스)', adjGo:'별 조정하기',
+    quickLead:'자주 주는 별은 버튼 한 번으로 줄 수 있어요.', quickSave:'＋ 버튼으로 저장', quickEdit:'✎ 버튼 편집', quickDone:'✓ 편집 끝',
+    quickNeed:'별 개수와 이유를 적고 눌러 주세요.', quickSaved:'버튼을 만들었어요.', quickFull:'버튼은 12개까지 만들 수 있어요.', quickUndo:'↩ 방금 준 것 취소', quickUndone:'취소했어요.', quickUndoReason:'취소',
+    quickDefaults:['칭찬','도움','큰 칭찬'],
     rewardPh:'새 보상 이름', costPh:'별 개수', addReward:'보상 추가',
     newPinPh:'새 비밀번호 4자리 이상', pinSet:'변경',
     adjustDefault:'부모님 조정', adjusted:'별 {0} 반영했어요.',
@@ -877,6 +888,9 @@ const STR = {
     redeemDesc:'This uses {0} stars. Enter the parent PIN.',
     adjustHead:'Adjust stars', rewardHead:'Rewards', pinHead:'Change PIN',
     adjPh:'e.g. 5 or -3', reasonPh:'Reason (e.g. praise bonus)', adjGo:'Adjust stars',
+    quickLead:'Give the stars you award often with one tap.', quickSave:'＋ Save as button', quickEdit:'✎ Edit buttons', quickDone:'✓ Done',
+    quickNeed:'Type the stars and a reason first.', quickSaved:'Button added.', quickFull:'You can keep up to 12 buttons.', quickUndo:'↩ Undo that', quickUndone:'Undone.', quickUndoReason:'Undo',
+    quickDefaults:['Praise','Helping out','Big praise'],
     rewardPh:'New reward name', costPh:'Star cost', addReward:'Add reward',
     newPinPh:'New PIN, 4 or more digits', pinSet:'Change',
     adjustDefault:'Adjusted by parent', adjusted:'Stars {0} saved.',
@@ -3658,7 +3672,10 @@ function parentPanel(){
     '<div id="mathInbox" style="display:flex;flex-direction:column;gap:8px"></div>'+
     '<h3 style="font-size:17px">'+esc(t('adjustHead'))+'</h3>'+
     '<div class="row"><input id="adjN" type="number" inputmode="numeric" placeholder="'+esc(t('adjPh'))+'"><input id="adjT" maxlength="40" placeholder="'+esc(t('reasonPh'))+'"></div>'+
-    '<button type="button" class="btn" id="adjGo">'+esc(t('adjGo'))+'</button>'+
+    '<p class="muted" style="margin:0">'+esc(t('quickLead'))+'</p>'+
+    '<div id="quickRow" class="quick-row"></div>'+
+    '<div class="row"><button type="button" class="btn" id="adjGo">'+esc(t('adjGo'))+'</button><button type="button" class="btn alt" id="quickSave">'+esc(t('quickSave'))+'</button></div>'+
+    '<div class="row"><button type="button" class="btn alt" id="quickEdit" style="min-height:40px;font-size:14px"></button><button type="button" class="btn alt" id="quickUndo" style="min-height:40px;font-size:14px" hidden>'+esc(t('quickUndo'))+'</button></div>'+
     '<h3 style="font-size:17px" data-k="pauseHead">'+esc(t('pauseHead'))+'</h3>'+
     '<div id="pauseBox" style="display:flex;flex-direction:column;gap:8px"></div>'+
     '<h3 style="font-size:17px" data-k="restHead">'+esc(t('restHead'))+'</h3>'+
@@ -3702,6 +3719,11 @@ function parentPanel(){
   paintCqCheck();
   $('pClose').onclick = closeParent;
   $('adjGo').onclick = doAdjust;
+  $('quickSave').onclick = saveQuick;
+  $('quickEdit').onclick = () => { quickEditing = !quickEditing; paintQuick(); };
+  $('quickUndo').onclick = undoQuick;
+  quickEditing = false; lastGrant = null;
+  paintQuick();
   $('rAdd').onclick = doAdd;
   $('cqAdd').onclick = addCquest;
   $('ciAdd').onclick = submitCheckItem;
@@ -3712,18 +3734,75 @@ function parentPanel(){
   $('restSet').onclick = () => setRestDay(($('restDate') && $('restDate').value) || '', true);
   $('pinSet').onclick = doSetPin;
 }
-async function doAdjust(){
-  const n = parseInt($('adjN').value, 10);
-  const reason = $('adjT').value.trim();
-  if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 500){ $('pErr').textContent = errText('bad_delta'); return; }
-  $('adjGo').disabled = true;
+// ---- Quick star buttons: the amounts a parent gives often, one tap each (kept on this device) ----
+const QUICK_KEY = 'tidypop_quick';
+let quickEditing = false, lastGrant = null, grantBusy = false;
+function quickList(){
+  try {
+    const v = JSON.parse(storeGet(QUICK_KEY) || 'null');
+    if (Array.isArray(v)) return v.filter(q => q && Number.isInteger(q.n) && q.n !== 0 && Math.abs(q.n) <= 500 && typeof q.r === 'string').slice(0, 12);
+  } catch(e){}
+  const d = (STR[lang] && STR[lang].quickDefaults) || STR.en.quickDefaults;
+  return [{ n:1, r:d[0] }, { n:2, r:d[1] }, { n:5, r:d[2] }];
+}
+function paintQuick(){
+  const row = $('quickRow'); if (!row) return;
+  const list = quickList();
+  row.innerHTML = list.map((q, i) =>
+    '<button type="button" class="quick-chip'+(q.n < 0 ? ' minus' : '')+(quickEditing ? ' editing' : '')+'" data-q="'+i+'">'+
+    '<b>'+(q.n > 0 ? '+' : '')+q.n+' ★</b><span>'+esc(q.r)+'</span>'+(quickEditing ? '<i aria-hidden="true">✕</i>' : '')+'</button>').join('');
+  row.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, cur = quickList();
+    if (!cur[i]) return;
+    if (quickEditing){ cur.splice(i, 1); storeSet(QUICK_KEY, JSON.stringify(cur)); paintQuick(); }
+    else grantStars(cur[i].n, cur[i].r);
+  });
+  $('quickEdit').textContent = t(quickEditing ? 'quickDone' : 'quickEdit');
+  $('quickEdit').hidden = !list.length && !quickEditing;
+}
+function saveQuick(){
+  const n = parseInt($('adjN').value, 10), r = $('adjT').value.trim();
+  if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 500 || !r){ $('pErr').textContent = t('quickNeed'); return; }
+  const cur = quickList();
+  if (cur.some(q => q.n === n && q.r === r)){ $('pErr').textContent = t('quickSaved'); return; }
+  if (cur.length >= 12){ $('pErr').textContent = t('quickFull'); return; }
+  cur.push({ n, r: r.slice(0, 40) });
+  storeSet(QUICK_KEY, JSON.stringify(cur));
+  quickEditing = false; paintQuick();
+  $('pErr').textContent = t('quickSaved');
+  toast(t('quickSaved'));
+}
+async function grantStars(n, reason, isUndo){
+  if (grantBusy) return false;
+  if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 500){ $('pErr').textContent = errText('bad_delta'); return false; }
+  grantBusy = true;
   const res = await schedule(() => {
     S.ledger.unshift({ delta:n, reason: reason || t('adjustDefault'), created_at: new Date().toISOString() });
   }, () => rpc('tidy_adjust', { p_callsign: callsign, p_today: today(), p_pin: sessionPin, p_delta: n, p_reason: reason }), { quiet:true });
-  if (!$('pErr')) return;
+  grantBusy = false;
+  if (!$('pErr')) return false;
+  if (isState(res)){
+    lastGrant = isUndo ? null : { n, reason };
+    $('quickUndo').hidden = !lastGrant;
+    $('pErr').textContent = isUndo ? t('quickUndone') : t('adjusted').replace('{0}', (n>0?'+':'')+n) + (reason ? '  ('+reason+')' : '');
+    toast($('pErr').textContent);   // the message line sits at the bottom of this long panel
+    return true;
+  }
+  $('pErr').textContent = errText((res && res.error) || 'network');
+  return false;
+}
+function undoQuick(){
+  if (!lastGrant) return;
+  grantStars(-lastGrant.n, t('quickUndoReason') + ': ' + (lastGrant.reason || t('adjustDefault')), true);
+}
+async function doAdjust(){
+  const n = parseInt($('adjN').value, 10);
+  const reason = $('adjT').value.trim();
+  $('adjGo').disabled = true;
+  const ok = await grantStars(n, reason);
+  if (!$('adjGo')) return;
   $('adjGo').disabled = false;
-  if (isState(res)){ $('adjN').value = ''; $('adjT').value = ''; $('pErr').textContent = t('adjusted').replace('{0}', (n>0?'+':'')+n); }
-  else $('pErr').textContent = errText((res && res.error) || 'network');
+  if (ok){ $('adjN').value = ''; $('adjT').value = ''; }
 }
 async function doAdd(){
   const name = $('rName').value.trim();
