@@ -153,7 +153,7 @@ async function claudeStream(prompt: string): Promise<Tried> {
   for (let mi = 0; mi < models.length; mi++) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const body: Record<string, unknown> = {
-        model: models[mi], max_tokens: 10000, stream: true, system: RULES,
+        model: models[mi], max_tokens: 16000, stream: true, system: RULES,
         messages: [{ role: "user", content: prompt }],
       };
       if (!noThinking) body.thinking = { type: "adaptive" };
@@ -178,49 +178,52 @@ async function claudeStream(prompt: string): Promise<Tried> {
   return last;
 }
 
-// Claude 의 흐름(SSE)에서 글자만 뽑아 화면으로 바로 흘려 보낸다 (오래 걸려도 끊기지 않게)
-function pipeText(upstream: Response, scrubbed: boolean): Response {
-  const reader = upstream.body!.getReader();
-  const dec = new TextDecoder(), enc = new TextEncoder();
-  let buf = "", lastPing = 0;
-  // 화면이 "살아 있다"는 걸 알 수 있게: 시작하자마자 한 줄, Claude 가 생각하는 동안에는 1초에 한 번 작은 표시를 보낸다.
-  // (페이지 글자가 아니라 <!--…--> 주석이라 페이지에는 나오지 않는다)
-  const ping = (ctrl: ReadableStreamDefaultController, mark: string) => {
-    const now = Date.now();
-    if (now - lastPing > 1000) { lastPing = now; ctrl.enqueue(enc.encode(mark)); }
-  };
-  const stream = new ReadableStream({
-    start(ctrl) { ctrl.enqueue(enc.encode("<!--start-->")); },
-    async pull(ctrl) {
-      try {
-        const { done, value } = await reader.read();
-        if (done) { ctrl.close(); return; }
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.startsWith("data:")) continue;
-          const data = line.slice(5).trim();
-          if (!data || data === "[DONE]") continue;
-          try {
-            const ev = JSON.parse(data);
-            if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") ctrl.enqueue(enc.encode(ev.delta.text));
-            else if (ev.type === "content_block_delta" || ev.type === "content_block_start" || ev.type === "ping") ping(ctrl, "<!--t-->");
-            else if (ev.type === "error") ctrl.enqueue(enc.encode("\n<!--ERROR:" + String(ev.error?.message || "").replace(/-->/g, "") + "-->"));
-          } catch { /* 조각난 줄은 건너뜀 */ }
-        }
-      } catch {
-        ctrl.enqueue(enc.encode("\n<!--ERROR-->"));
-        ctrl.close();
+/* ---------- 뒤에서 만들기 (job) ----------
+   긴 답을 한 연결로 흘려보내면 Supabase 앞단 통신망이 중간에 붙잡거나 잘랐다 (2026-12-31 실제로 4%에서 멈추고 잘림).
+   그래서 함수가 뒤에서 Claude 답을 끝까지 받아 page_pop_jobs 표에 적고, 화면은 2초마다 job 으로 물어본다.
+   쓰는 동안 몇 글자까지 왔는지도 적어서 화면 막대에 보여 준다. */
+async function setJob(id: string, v: Record<string, unknown>) {
+  await db!.from("page_pop_jobs").update({ ...v, updated_at: new Date().toISOString() }).eq("id", id);
+}
+async function runJob(id: string, prompt: string) {
+  try {
+    const up = await claudeStream(prompt);
+    if (!up.res) {
+      await setJob(id, { status: "error", error: (up.status === 401 ? "aikey" : "ai") + "|" + up.status + "|" + up.reason.slice(0, 200) });
+      return;
+    }
+    const reader = up.res.body!.getReader(), dec = new TextDecoder();
+    let buf = "", text = "", stop = "", lastSave = Date.now(), errMsg = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        try {
+          const ev = JSON.parse(data);
+          if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") text += ev.delta.text;
+          else if (ev.type === "message_delta" && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
+          else if (ev.type === "error") errMsg = String(ev.error?.message || "error");
+        } catch { /* 조각난 줄은 건너뜀 */ }
       }
-    },
-    cancel() { reader.cancel().catch(() => {}); },
-  });
-  return new Response(stream, {
-    // text/plain 으로 보내면 중간 통신망이 글자를 모았다가 끝에 한꺼번에 보낸다 (2026-12-31 실제로 4%에서 멈춤).
-    // 실시간 전송 형식(text/event-stream)과 변형 금지 표시를 붙여 바로바로 흘려보내게 한다. 내용은 그대로 글자다.
-    headers: { ...cors, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no", "x-pp-scrubbed": scrubbed ? "1" : "0" },
-  });
+      if (Date.now() - lastSave > 1500) { lastSave = Date.now(); await setJob(id, { chars: text.length, thinking: !text }); }
+    }
+    if (text.includes("<!--BLOCKED-->")) return await setJob(id, { status: "error", error: "blocked" });
+    const a = text.search(/<!DOCTYPE html|<html/i), zz = text.toLowerCase().lastIndexOf("</html>");
+    if (a < 0 || zz < 0) {
+      console.error("page cut", stop, errMsg, text.length);
+      return await setJob(id, { status: "error", chars: text.length, error: (errMsg ? "ai|0|" + errMsg : "cut|0|" + (stop || "ended early") + ", " + text.length + " chars") });
+    }
+    await setJob(id, { status: "done", chars: text.length, html: text.slice(a, zz + 7) });
+  } catch (e) {
+    console.error("job", e);
+    await setJob(id, { status: "error", error: "ai|0|" + String((e as Error)?.message || e).slice(0, 200) }).catch(() => {});
+  }
 }
 
 /* ---------- 링크 이름 ---------- */
@@ -291,12 +294,24 @@ Deno.serve(async (req) => {
         if (!html || !r.text) return reply({ ok: false, error: "short" }, 400);
         prompt = editPrompt(html.replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi, ""), r.text, lang);
       }
-      const up = await claudeStream(prompt);
-      if (!up.res) {
-        // 이유 문장은 Claude 가 돌려준 오류 설명뿐이라 키 값이 들어 있지 않다. 어른이 보고 고칠 수 있게 화면에 보여 준다.
-        return reply({ ok: false, error: up.status === 401 ? "aikey" : "ai", status: up.status, reason: up.reason.slice(0, 200) }, 502);
-      }
-      return pipeText(up.res, hit);
+      // 하루 지난 job 은 지운다 (페이지는 아이가 저장할 때만 page_pop_pages 에 남는다)
+      await db!.from("page_pop_jobs").delete().lt("created_at", new Date(Date.now() - 86400000).toISOString());
+      const { data: job, error: je } = await db!.from("page_pop_jobs").insert({ scrubbed: hit }).select("id").single();
+      if (je || !job) throw new Error("page_pop_jobs: " + (je?.message || "insert"));
+      const work = runJob(job.id, prompt);
+      // 답을 먼저 돌려주고 뒤에서 계속 만든다. (EdgeRuntime 이 없으면 끝까지 기다렸다가 답한다)
+      // deno-lint-ignore no-explicit-any
+      const rt = (globalThis as any).EdgeRuntime;
+      if (rt && typeof rt.waitUntil === "function") rt.waitUntil(work); else await work;
+      return reply({ ok: true, job: job.id, scrubbed: hit });
+    }
+
+    if (action === "job") {
+      const jid = clip(b.job, 40);
+      if (!/^[0-9a-f-]{36}$/.test(jid)) return reply({ ok: false, error: "none" }, 404);
+      const { data } = await db!.from("page_pop_jobs").select("status,chars,thinking,html,error,scrubbed").eq("id", jid).maybeSingle();
+      if (!data) return reply({ ok: false, error: "none" }, 404);
+      return reply({ ok: true, status: data.status, chars: data.chars || 0, thinking: !!data.thinking, html: data.status === "done" ? data.html : undefined, error: data.error || undefined, scrubbed: !!data.scrubbed });
     }
 
     if (action === "save") {
@@ -328,7 +343,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e);
     const msg = String((e as Error)?.message || "");
-    if (msg.includes("page_pop")) return reply({ ok: false, error: "setup", missing: ["page_pop.sql"] }, 503);
+    if (msg.includes("page_pop")) return reply({ ok: false, error: "setup", missing: ["page_pop.sql (" + msg.slice(0, 80) + ")"] }, 503);
     return reply({ ok: false, error: "server" }, 500);
   }
 });
