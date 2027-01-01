@@ -435,6 +435,7 @@ $('micBtn').onclick = () => {
 const getCode = () => sGet('pagepop_code') || sGet('storypop_code') || '';
 function errMsg(e){
   const c = e && e.code;
+  if (c === 'cut' && e.reason) return t('eCut') + ' (' + String(e.reason).slice(0, 120) + ')';
   if (c === 'ai' && (e.reason || e.status)) return t('eAi') + ' (' + [e.status, e.reason].filter(Boolean).join(': ').slice(0, 180) + ')';
   if (c === 'setup') return t('eSetup').replace('{0}', (e.missing && e.missing.length ? e.missing.join(', ') : 'ANTHROPIC_API_KEY'));
   return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone'), nofn:t('eNoFn'), slow:t('eSlow') })[c] || t('eNet');
@@ -458,48 +459,40 @@ async function api(action, payload){
   if (!r.ok || !j || !j.ok) throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing, status: j && j.status, reason: j && j.reason });
   return j;
 }
-// 만들기·고치기: 글자가 흘러 들어오는 대로 받는다
+// 만들기·고치기: 함수가 뒤에서 만들고, 화면은 2초마다 "다 됐니?" 하고 물어본다.
+// (긴 연결로 글자를 흘려받는 방식은 Supabase 앞단에서 붙잡히거나 잘렸다: 2026-12-31)
+let cancelled = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function streamApi(action, payload, onLen){
-  let r, state = 'waiting', started = Date.now(), timedOut = false;
-  ctrl = new AbortController();
-  const stop = setTimeout(() => { timedOut = true; ctrl.abort(); }, 200000);
-  // 글자가 오기 전에도 시간이 가는 걸 보여 준다 (생각하는 동안은 막대가 천천히 15%까지)
+  cancelled = false;
+  let state = 'waiting', started = Date.now(), chars = 0;
   const tick = setInterval(() => {
     const sec = Math.round((Date.now() - started) / 1000);
     $('makingState').textContent = t(state).replace('{0}', sec);
-    if (state !== 'writing') onLen(Math.min(0.15, sec / 400) * EXPECT, true);
+    if (state !== 'writing') onLen(Math.min(0.15, sec / 400) * EXPECT);
   }, 1000);
-  try { return await readStream(); } finally { clearInterval(tick); clearTimeout(stop); }
-  async function readStream(){
   try {
-    r = await fetch(FN_URL, { method:'POST', signal: ctrl.signal, headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
-      body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
-  } catch(e){ throw e.name === 'AbortError' ? fail(timedOut ? 'slow' : 'abort') : await whyNet(); }
-  const type = r.headers.get('content-type') || '';
-  if (!r.ok || type.includes('application/json')){
-    const j = await r.json().catch(()=>null);
-    throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing, status: j && j.status, reason: j && j.reason });
-  }
-  const scrubbed = r.headers.get('x-pp-scrubbed') === '1';
-  const reader = r.body.getReader(), dec = new TextDecoder(); let text = '';
-  try {
+    const first = await api(action, payload);
+    const job = first.job;
+    state = 'thinking';
     for (;;){
-      const { done, value } = await reader.read(); if (done) break;
-      text += dec.decode(value, { stream:true });
-      const body = text.replace(/<!--(start|t)-->/g, '');
-      if (body.trim()) { state = 'writing'; onLen(body.length); }
-      else if (text.includes('<!--t-->')) state = 'thinking';
+      await sleep(2000);
+      if (cancelled) throw fail('abort');
+      if (Date.now() - started > 240000) throw fail('slow');
+      let j;
+      try { j = await api('job', { job }); }
+      catch(e){ if (e.code === 'net') continue; throw e; }   // 잠깐 끊긴 건 다시 물어본다
+      if (j.status === 'done') return { html: j.html, scrubbed: !!j.scrubbed };
+      if (j.status === 'error'){
+        const parts = String(j.error || 'ai').split('|');
+        const code = parts[0];
+        throw fail(code === 'cut' ? 'cut' : code, { status: +parts[1] || 0, reason: parts.slice(2).join('|') });
+      }
+      chars = j.chars || 0;
+      if (chars > 0){ state = 'writing'; onLen(chars); }
     }
-  } catch(e){ throw fail(e.name === 'AbortError' ? (timedOut ? 'slow' : 'abort') : 'cut'); }
-  text = text.replace(/<!--(start|t)-->/g, '');
-  if (text.includes('<!--BLOCKED-->')) throw fail('blocked');
-  const a = text.search(/<!DOCTYPE html|<html/i), z = text.toLowerCase().lastIndexOf('</html>');
-  const em = text.match(/<!--ERROR:?([^]*?)-->/);
-  if (a < 0 || z < 0) throw em ? fail('ai', { reason: em[1].trim() }) : fail('cut');
-  return { html: text.slice(a, z + 7), scrubbed };
-  }
+  } finally { clearInterval(tick); }
 }
-
 /* ---------- 안전하게 띄우기 ----------
    만든 페이지는 다른 게임·로그인 정보와 분리된 틀(sandbox, allow-scripts 만) 안에서만 돌고,
    맨 앞의 보안 규칙(CSP) 때문에 바깥으로 아무것도 보내거나 불러오지 못한다. */
@@ -515,7 +508,7 @@ function showFrame(html){ $('frame').srcdoc = harden(html); }
 let pctNow = 0;
 function setPct(n, soft){ const p = Math.min(97, Math.round(n / EXPECT * 100)); if (n === 0) pctNow = 0; else if (p <= pctNow) return; pctNow = p;
   $('barFill').style.width = p + '%'; $('pct').textContent = p + '%'; }
-$('cancelBtn').onclick = () => { if (ctrl) ctrl.abort(); };
+$('cancelBtn').onclick = () => { cancelled = true; };
 function needCode(next){ if (getCode()) return false; parentSheet(next); return true; }
 
 async function doMake(again){

@@ -20,6 +20,20 @@ create table if not exists public.page_pop_usage (
 );
 alter table public.page_pop_usage enable row level security;
 
+-- 만드는 중인 페이지 (함수가 뒤에서 Claude 답을 받아 적고, 화면이 2초마다 물어본다). 하루 지나면 함수가 지운다.
+create table if not exists public.page_pop_jobs (
+  id uuid primary key default gen_random_uuid(),
+  status text not null default 'running',   -- running / done / error
+  chars int not null default 0,              -- 지금까지 쓴 글자 수 (진행 막대용)
+  thinking boolean not null default true,
+  html text,
+  error text,
+  scrubbed boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.page_pop_jobs enable row level security;
+
 create or replace function public.page_pop_bump(p_kind text, p_cap int)
 returns boolean
 language plpgsql
