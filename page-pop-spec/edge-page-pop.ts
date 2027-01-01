@@ -143,18 +143,21 @@ function editPrompt(html: string, ask: string, lang: string): string {
   return `Here is the child's current page:\n<page>\n${html}\n</page>\n\nThe child asks for this change:\n"""${ask}"""\n\nMake that change and keep everything else the same unless it must change. Keep visible text in ${L}. Output the full updated HTML document only.`;
 }
 
-// Claude 에 보낸다. 모델 이름이나 "생각 끄기" 설정을 거절하면 다른 방식으로 한 번씩 더 시도한다.
+// Claude 에 보낸다. 생각은 최소로(adaptive + effort low) 해서 빨리 쓰게 한다.
+// (Sonnet 5.6 은 생각 끄기(disabled)를 받지 않는다: 2026-12-31 실제 오류로 확인)
+// 모델 이름이나 설정을 거절하면 그 설정을 빼거나 바로 전 모델로 한 번씩 더 시도한다.
 type Tried = { res?: Response; status: number; reason: string };
 async function claudeStream(prompt: string): Promise<Tried> {
   const models = [env("PAGE_TEXT_MODEL", "claude-sonnet-5-6"), "claude-sonnet-5-5"].filter((m, i, a) => a.indexOf(m) === i);
-  let noThinking = false, last: Tried = { status: 0, reason: "" };
+  let noThinking = false, noEffort = false, last: Tried = { status: 0, reason: "" };
   for (let mi = 0; mi < models.length; mi++) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const body: Record<string, unknown> = {
-        model: models[mi], max_tokens: 9000, stream: true, system: RULES,
+        model: models[mi], max_tokens: 12000, stream: true, system: RULES,
         messages: [{ role: "user", content: prompt }],
       };
-      if (!noThinking) body.thinking = { type: "disabled" };
+      if (!noThinking) body.thinking = { type: "adaptive" };
+      if (!noEffort) body.output_config = { effort: "low" };
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -164,8 +167,9 @@ async function claudeStream(prompt: string): Promise<Tried> {
       const text = await r.text().catch(() => "");
       let reason = text.slice(0, 300);
       try { reason = JSON.parse(text)?.error?.message || reason; } catch { /* 그대로 */ }
-      console.error("claude", r.status, models[mi], noThinking ? "no-thinking" : "thinking-off", reason);
+      console.error("claude", r.status, models[mi], noThinking ? "no-thinking" : "adaptive", noEffort ? "no-effort" : "effort-low", reason);
       last = { status: r.status, reason };
+      if (r.status === 400 && !noEffort && /output_config|effort/i.test(reason)) { noEffort = true; continue; }
       if (r.status === 400 && !noThinking && /thinking/i.test(reason)) { noThinking = true; continue; }
       break;
     }
