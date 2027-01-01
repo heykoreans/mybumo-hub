@@ -217,7 +217,9 @@ function pipeText(upstream: Response, scrubbed: boolean): Response {
     cancel() { reader.cancel().catch(() => {}); },
   });
   return new Response(stream, {
-    headers: { ...cors, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "x-pp-scrubbed": scrubbed ? "1" : "0" },
+    // text/plain 으로 보내면 중간 통신망이 글자를 모았다가 끝에 한꺼번에 보낸다 (2026-12-31 실제로 4%에서 멈춤).
+    // 실시간 전송 형식(text/event-stream)과 변형 금지 표시를 붙여 바로바로 흘려보내게 한다. 내용은 그대로 글자다.
+    headers: { ...cors, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no", "x-pp-scrubbed": scrubbed ? "1" : "0" },
   });
 }
 
