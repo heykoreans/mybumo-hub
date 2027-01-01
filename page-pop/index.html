@@ -263,7 +263,7 @@ const STR = {
     eSetup:'The page maker is not set up yet. Grown-ups: add {0} in Supabase.', eAiKey:'The Claude key is not right. Grown-ups: check ANTHROPIC_API_KEY.',
     eAi:'The AI is busy right now. Please try again in a moment.', eNet:'Could not reach the page maker. Check the internet and try again.',
     eBlocked:'That is not something we can put on a kids\' page. Try something else!', eCut:'The page got cut off. Please tap "Make again".',
-    eShort:'Tell a little more first.', eNone:'This page could not be found.',
+    eShort:'Tell a little more first.', eNone:'This page could not be found.', eNoFn:'The page maker is not installed yet. Grown-ups: in Supabase, deploy edge-page-pop.ts as a function named page-pop (and run page_pop.sql once).',
     piiDone:'Personal details were taken out to keep you safe.',
     steps:[['Pick and tell','What you love, colors and fun things'],['AI builds it','Try it and ask for changes'],['Share with family','Save to get a link']],
     helpTitle:{home:'How PAGE POP works',make:'Choosing what goes on your page',page:'Your page'},
@@ -305,7 +305,7 @@ const STR = {
     eSetup:'페이지 만들기가 아직 준비되지 않았어요. 어른: Supabase에 {0}을(를) 넣어 주세요.', eAiKey:'Claude 키가 맞지 않아요. 어른: ANTHROPIC_API_KEY를 확인해 주세요.',
     eAi:'AI가 지금 바빠요. 조금 뒤에 다시 해 주세요.', eNet:'페이지 만들기에 닿지 않았어요. 인터넷을 확인하고 다시 해 주세요.',
     eBlocked:'아이들 페이지에는 넣을 수 없는 내용이에요. 다른 걸로 해 볼까요?', eCut:'페이지가 중간에 끊겼어요. "다시 만들기"를 눌러 주세요.',
-    eShort:'조금 더 들려주세요.', eNone:'이 페이지를 찾을 수 없어요.',
+    eShort:'조금 더 들려주세요.', eNone:'이 페이지를 찾을 수 없어요.', eNoFn:'페이지 만들기가 아직 설치되지 않았어요. 어른: Supabase에서 edge-page-pop.ts를 이름 page-pop으로 Deploy 해 주세요 (page_pop.sql도 한 번 Run).',
     piiDone:'안전을 위해 개인정보는 빼고 만들었어요.',
     steps:[['고르고 말하기','좋아하는 것, 색, 재미있는 것'],['AI가 만들기','눌러 보고 바꿔 달라고 하기'],['가족에게 보내기','저장하면 링크가 생겨요']],
     helpTitle:{home:'PAGE POP은 이렇게 해요',make:'페이지에 넣을 것 고르기',page:'내 페이지'},
@@ -436,7 +436,15 @@ const getCode = () => sGet('pagepop_code') || sGet('storypop_code') || '';
 function errMsg(e){
   const c = e && e.code;
   if (c === 'setup') return t('eSetup').replace('{0}', (e.missing && e.missing.length ? e.missing.join(', ') : 'ANTHROPIC_API_KEY'));
-  return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone') })[c] || t('eNet');
+  return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone'), nofn:t('eNoFn') })[c] || t('eNet');
+}
+/* 서버에 닿지 않았을 때: 같은 Supabase의 story-pop 함수는 닿는지 본다.
+   그쪽은 답하는데 page-pop만 안 되면 인터넷 문제가 아니라 page-pop 함수가 아직 없는 것 */
+async function whyNet(){
+  try {
+    const r = await fetch(FN_URL.replace(/page-pop$/,'story-pop'), { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON }, body:'{"action":"none"}' });
+    await r.text(); return fail('nofn');
+  } catch(e){ return fail('net'); }
 }
 function fail(code, extra){ const er = new Error(code); er.code = code; if (extra) Object.assign(er, extra); return er; }
 async function api(action, payload){
@@ -445,7 +453,7 @@ async function api(action, payload){
     r = await fetch(FN_URL, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
       body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
     j = await r.json().catch(()=>null);
-  } catch(e){ throw fail('net'); }
+  } catch(e){ throw await whyNet(); }
   if (!r.ok || !j || !j.ok) throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing });
   return j;
 }
@@ -456,7 +464,7 @@ async function streamApi(action, payload, onLen){
   try {
     r = await fetch(FN_URL, { method:'POST', signal: ctrl.signal, headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
       body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
-  } catch(e){ throw fail(e.name === 'AbortError' ? 'abort' : 'net'); }
+  } catch(e){ throw e.name === 'AbortError' ? fail('abort') : await whyNet(); }
   const type = r.headers.get('content-type') || '';
   if (!r.ok || type.includes('application/json')){
     const j = await r.json().catch(()=>null);
