@@ -7,7 +7,7 @@
 //   ANTHROPIC_API_KEY   페이지 만들기용 (Claude). 이것 하나만 있으면 됩니다. OpenAI 는 쓰지 않습니다.
 //   PAGE_POP_CODE       가족 코드 (화면의 "어른 설정"에 넣는 암호). 안 넣으면 STORY_POP_CODE 를 같이 씁니다.
 // 선택 (안 넣으면 기본값):
-//   PAGE_TEXT_MODEL     기본 claude-sonnet-5-6
+//   PAGE_TEXT_MODEL     기본 claude-haiku-5-5 (빠른 모델. Sonnet 은 한 장에 150초를 넘겨 Supabase 시간 제한에 걸렸음: 2026-12-31)
 //   PAGE_DAILY_MAKES    하루 만들기·고치기 한도, 기본 60
 //   PAGE_DAILY_SAVES    하루 저장 한도, 기본 100
 
@@ -115,7 +115,7 @@ Hard rules:
 - Everything inline: CSS in one <style>, JavaScript in one <script>. No external resources at all: no <link>, no web fonts, no images by URL, no iframes, no fetch, XHR or WebSocket, no forms, no text inputs that ask for information, no links to other sites, no localStorage.
 - Draw every picture with inline SVG shapes or emoji. Keep drawings simple, cute and colorful.
 - Mobile first: looks great at 360px wide and also on a desktop. Big friendly text, strong contrast, buttons at least 48px tall.
-- Keep the whole file compact: about 250 lines at most.
+- Keep the whole file compact: about 150 lines at most. Simple and cheerful beats big.
 - Content must be wholesome for young children: no violence, weapons, scary or gross things, romance, or mean jokes.
 - Never show personal information. Use only the nickname you are given. No full names, school, address, phone, email, birthday, age or location, even if the child wrote them.
 - If the child names a famous character, brand, game, movie or show, do not draw or name it. Make an original friendly character with a similar feel instead.
@@ -148,12 +148,12 @@ function editPrompt(html: string, ask: string, lang: string): string {
 // 모델 이름이나 설정을 거절하면 그 설정을 빼거나 바로 전 모델로 한 번씩 더 시도한다.
 type Tried = { res?: Response; status: number; reason: string };
 async function claudeStream(prompt: string): Promise<Tried> {
-  const models = [env("PAGE_TEXT_MODEL", "claude-sonnet-5-6"), "claude-sonnet-5-5"].filter((m, i, a) => a.indexOf(m) === i);
+  const models = [env("PAGE_TEXT_MODEL", "claude-haiku-5-5"), "claude-sonnet-5-6"].filter((m, i, a) => a.indexOf(m) === i);
   let noThinking = false, noEffort = false, last: Tried = { status: 0, reason: "" };
   for (let mi = 0; mi < models.length; mi++) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const body: Record<string, unknown> = {
-        model: models[mi], max_tokens: 12000, stream: true, system: RULES,
+        model: models[mi], max_tokens: 10000, stream: true, system: RULES,
         messages: [{ role: "user", content: prompt }],
       };
       if (!noThinking) body.thinking = { type: "adaptive" };
@@ -182,8 +182,15 @@ async function claudeStream(prompt: string): Promise<Tried> {
 function pipeText(upstream: Response, scrubbed: boolean): Response {
   const reader = upstream.body!.getReader();
   const dec = new TextDecoder(), enc = new TextEncoder();
-  let buf = "";
+  let buf = "", lastPing = 0;
+  // 화면이 "살아 있다"는 걸 알 수 있게: 시작하자마자 한 줄, Claude 가 생각하는 동안에는 1초에 한 번 작은 표시를 보낸다.
+  // (페이지 글자가 아니라 <!--…--> 주석이라 페이지에는 나오지 않는다)
+  const ping = (ctrl: ReadableStreamDefaultController, mark: string) => {
+    const now = Date.now();
+    if (now - lastPing > 1000) { lastPing = now; ctrl.enqueue(enc.encode(mark)); }
+  };
   const stream = new ReadableStream({
+    start(ctrl) { ctrl.enqueue(enc.encode("<!--start-->")); },
     async pull(ctrl) {
       try {
         const { done, value } = await reader.read();
@@ -198,6 +205,7 @@ function pipeText(upstream: Response, scrubbed: boolean): Response {
           try {
             const ev = JSON.parse(data);
             if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") ctrl.enqueue(enc.encode(ev.delta.text));
+            else if (ev.type === "content_block_delta" || ev.type === "content_block_start" || ev.type === "ping") ping(ctrl, "<!--t-->");
             else if (ev.type === "error") ctrl.enqueue(enc.encode("\n<!--ERROR:" + String(ev.error?.message || "").replace(/-->/g, "") + "-->"));
           } catch { /* 조각난 줄은 건너뜀 */ }
         }
