@@ -143,24 +143,35 @@ function editPrompt(html: string, ask: string, lang: string): string {
   return `Here is the child's current page:\n<page>\n${html}\n</page>\n\nThe child asks for this change:\n"""${ask}"""\n\nMake that change and keep everything else the same unless it must change. Keep visible text in ${L}. Output the full updated HTML document only.`;
 }
 
-async function claudeStream(prompt: string): Promise<Response> {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": env("ANTHROPIC_API_KEY"),
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: env("PAGE_TEXT_MODEL", "claude-sonnet-5-6"),
-      max_tokens: 9000,
-      stream: true,
-      thinking: { type: "disabled" },
-      system: RULES,
-      messages: [{ role: "user", content: prompt }],
-    }),
-  });
-  return r;
+// Claude 에 보낸다. 모델 이름이나 "생각 끄기" 설정을 거절하면 다른 방식으로 한 번씩 더 시도한다.
+type Tried = { res?: Response; status: number; reason: string };
+async function claudeStream(prompt: string): Promise<Tried> {
+  const models = [env("PAGE_TEXT_MODEL", "claude-sonnet-5-6"), "claude-sonnet-5-5"].filter((m, i, a) => a.indexOf(m) === i);
+  let noThinking = false, last: Tried = { status: 0, reason: "" };
+  for (let mi = 0; mi < models.length; mi++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const body: Record<string, unknown> = {
+        model: models[mi], max_tokens: 9000, stream: true, system: RULES,
+        messages: [{ role: "user", content: prompt }],
+      };
+      if (!noThinking) body.thinking = { type: "disabled" };
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (r.ok && r.body) return { res: r, status: 200, reason: "" };
+      const text = await r.text().catch(() => "");
+      let reason = text.slice(0, 300);
+      try { reason = JSON.parse(text)?.error?.message || reason; } catch { /* 그대로 */ }
+      console.error("claude", r.status, models[mi], noThinking ? "no-thinking" : "thinking-off", reason);
+      last = { status: r.status, reason };
+      if (r.status === 400 && !noThinking && /thinking/i.test(reason)) { noThinking = true; continue; }
+      break;
+    }
+    if (!(last.status === 404 || (last.status === 400 && /model/i.test(last.reason)))) break;
+  }
+  return last;
 }
 
 // Claude 의 흐름(SSE)에서 글자만 뽑아 화면으로 바로 흘려 보낸다 (오래 걸려도 끊기지 않게)
@@ -183,7 +194,7 @@ function pipeText(upstream: Response, scrubbed: boolean): Response {
           try {
             const ev = JSON.parse(data);
             if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") ctrl.enqueue(enc.encode(ev.delta.text));
-            else if (ev.type === "error") ctrl.enqueue(enc.encode("\n<!--ERROR-->"));
+            else if (ev.type === "error") ctrl.enqueue(enc.encode("\n<!--ERROR:" + String(ev.error?.message || "").replace(/-->/g, "") + "-->"));
           } catch { /* 조각난 줄은 건너뜀 */ }
         }
       } catch {
@@ -267,12 +278,11 @@ Deno.serve(async (req) => {
         prompt = editPrompt(html.replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi, ""), r.text, lang);
       }
       const up = await claudeStream(prompt);
-      if (!up.ok || !up.body) {
-        const detail = await up.text().catch(() => "");
-        console.error("claude", up.status, detail.slice(0, 300));
-        return reply({ ok: false, error: up.status === 401 ? "aikey" : "ai", status: up.status }, 502);
+      if (!up.res) {
+        // 이유 문장은 Claude 가 돌려준 오류 설명뿐이라 키 값이 들어 있지 않다. 어른이 보고 고칠 수 있게 화면에 보여 준다.
+        return reply({ ok: false, error: up.status === 401 ? "aikey" : "ai", status: up.status, reason: up.reason.slice(0, 200) }, 502);
       }
-      return pipeText(up, hit);
+      return pipeText(up.res, hit);
     }
 
     if (action === "save") {
