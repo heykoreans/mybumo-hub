@@ -188,7 +188,7 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit}
     <div class="making">
       <div class="wand">🪄</div>
       <h2 data-k="making"></h2>
-      <div class="hint" data-k="makingHint"></div>
+      <div class="hint" id="makingState" data-k="makingHint"></div>
       <div class="bar"><i id="barFill"></i></div>
       <div class="pct" id="pct">0%</div>
       <button class="chip" id="cancelBtn" style="margin-top:22px"><span>✋</span><span data-k="cancel"></span></button>
@@ -232,7 +232,7 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit}
 const FN_URL = 'https://tlpzztuxttsobhqprosk.supabase.co/functions/v1/page-pop';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRscHp6dHV4dHRzb2JocXByb3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2Mzg2NDQsImV4cCI6MjA5MzIxNDY0NH0.gMP2SO2NCnbWbknHMObs11Z8vWH3Wa6_3bAGobV9_GU';
 const VIEW_BASE = location.origin + '/p/?';
-const EXPECT = 11000; // 페이지 한 장의 대략적인 글자 수 (진행 막대용)
+const EXPECT = 8000; // 페이지 한 장의 대략적인 글자 수 (진행 막대용)
 
 const STR = {
   en: {
@@ -263,7 +263,7 @@ const STR = {
     eSetup:'The page maker is not set up yet. Grown-ups: add {0} in Supabase.', eAiKey:'The Claude key is not right. Grown-ups: check ANTHROPIC_API_KEY.',
     eAi:'The AI is busy right now. Please try again in a moment.', eNet:'Could not reach the page maker. Check the internet and try again.',
     eBlocked:'That is not something we can put on a kids\' page. Try something else!', eCut:'The page got cut off. Please tap "Make again".',
-    eShort:'Tell a little more first.', eNone:'This page could not be found.', eNoFn:'The page maker is not installed yet. Grown-ups: in Supabase, deploy edge-page-pop.ts as a function named page-pop (and run page_pop.sql once).',
+    eShort:'Tell a little more first.', eSlow:'It is taking too long. Please try again.', thinking:'Thinking of ideas… {0}s', writing:'Writing your page… {0}s', waiting:'Connecting… {0}s', eNone:'This page could not be found.', eNoFn:'The page maker is not installed yet. Grown-ups: in Supabase, deploy edge-page-pop.ts as a function named page-pop (and run page_pop.sql once).',
     piiDone:'Personal details were taken out to keep you safe.',
     steps:[['Pick and tell','What you love, colors and fun things'],['AI builds it','Try it and ask for changes'],['Share with family','Save to get a link']],
     helpTitle:{home:'How PAGE POP works',make:'Choosing what goes on your page',page:'Your page'},
@@ -305,7 +305,7 @@ const STR = {
     eSetup:'페이지 만들기가 아직 준비되지 않았어요. 어른: Supabase에 {0}을(를) 넣어 주세요.', eAiKey:'Claude 키가 맞지 않아요. 어른: ANTHROPIC_API_KEY를 확인해 주세요.',
     eAi:'AI가 지금 바빠요. 조금 뒤에 다시 해 주세요.', eNet:'페이지 만들기에 닿지 않았어요. 인터넷을 확인하고 다시 해 주세요.',
     eBlocked:'아이들 페이지에는 넣을 수 없는 내용이에요. 다른 걸로 해 볼까요?', eCut:'페이지가 중간에 끊겼어요. "다시 만들기"를 눌러 주세요.',
-    eShort:'조금 더 들려주세요.', eNone:'이 페이지를 찾을 수 없어요.', eNoFn:'페이지 만들기가 아직 설치되지 않았어요. 어른: Supabase에서 edge-page-pop.ts를 이름 page-pop으로 Deploy 해 주세요 (page_pop.sql도 한 번 Run).',
+    eShort:'조금 더 들려주세요.', eSlow:'너무 오래 걸려요. 다시 해 주세요.', thinking:'아이디어를 생각하는 중… {0}초', writing:'페이지를 쓰는 중… {0}초', waiting:'연결하는 중… {0}초', eNone:'이 페이지를 찾을 수 없어요.', eNoFn:'페이지 만들기가 아직 설치되지 않았어요. 어른: Supabase에서 edge-page-pop.ts를 이름 page-pop으로 Deploy 해 주세요 (page_pop.sql도 한 번 Run).',
     piiDone:'안전을 위해 개인정보는 빼고 만들었어요.',
     steps:[['고르고 말하기','좋아하는 것, 색, 재미있는 것'],['AI가 만들기','눌러 보고 바꿔 달라고 하기'],['가족에게 보내기','저장하면 링크가 생겨요']],
     helpTitle:{home:'PAGE POP은 이렇게 해요',make:'페이지에 넣을 것 고르기',page:'내 페이지'},
@@ -437,7 +437,7 @@ function errMsg(e){
   const c = e && e.code;
   if (c === 'ai' && (e.reason || e.status)) return t('eAi') + ' (' + [e.status, e.reason].filter(Boolean).join(': ').slice(0, 180) + ')';
   if (c === 'setup') return t('eSetup').replace('{0}', (e.missing && e.missing.length ? e.missing.join(', ') : 'ANTHROPIC_API_KEY'));
-  return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone'), nofn:t('eNoFn') })[c] || t('eNet');
+  return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone'), nofn:t('eNoFn'), slow:t('eSlow') })[c] || t('eNet');
 }
 /* 서버에 닿지 않았을 때: 같은 Supabase의 story-pop 함수는 닿는지 본다.
    그쪽은 답하는데 page-pop만 안 되면 인터넷 문제가 아니라 page-pop 함수가 아직 없는 것 */
@@ -460,12 +460,21 @@ async function api(action, payload){
 }
 // 만들기·고치기: 글자가 흘러 들어오는 대로 받는다
 async function streamApi(action, payload, onLen){
-  let r;
+  let r, state = 'waiting', started = Date.now(), timedOut = false;
   ctrl = new AbortController();
+  const stop = setTimeout(() => { timedOut = true; ctrl.abort(); }, 200000);
+  // 글자가 오기 전에도 시간이 가는 걸 보여 준다 (생각하는 동안은 막대가 천천히 15%까지)
+  const tick = setInterval(() => {
+    const sec = Math.round((Date.now() - started) / 1000);
+    $('makingState').textContent = t(state).replace('{0}', sec);
+    if (state !== 'writing') onLen(Math.min(0.15, sec / 400) * EXPECT, true);
+  }, 1000);
+  try { return await readStream(); } finally { clearInterval(tick); clearTimeout(stop); }
+  async function readStream(){
   try {
     r = await fetch(FN_URL, { method:'POST', signal: ctrl.signal, headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer '+ANON },
       body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
-  } catch(e){ throw e.name === 'AbortError' ? fail('abort') : await whyNet(); }
+  } catch(e){ throw e.name === 'AbortError' ? fail(timedOut ? 'slow' : 'abort') : await whyNet(); }
   const type = r.headers.get('content-type') || '';
   if (!r.ok || type.includes('application/json')){
     const j = await r.json().catch(()=>null);
@@ -474,13 +483,21 @@ async function streamApi(action, payload, onLen){
   const scrubbed = r.headers.get('x-pp-scrubbed') === '1';
   const reader = r.body.getReader(), dec = new TextDecoder(); let text = '';
   try {
-    for (;;){ const { done, value } = await reader.read(); if (done) break; text += dec.decode(value, { stream:true }); onLen(text.length); }
-  } catch(e){ throw fail(e.name === 'AbortError' ? 'abort' : 'cut'); }
+    for (;;){
+      const { done, value } = await reader.read(); if (done) break;
+      text += dec.decode(value, { stream:true });
+      const body = text.replace(/<!--(start|t)-->/g, '');
+      if (body.trim()) { state = 'writing'; onLen(body.length); }
+      else if (text.includes('<!--t-->')) state = 'thinking';
+    }
+  } catch(e){ throw fail(e.name === 'AbortError' ? (timedOut ? 'slow' : 'abort') : 'cut'); }
+  text = text.replace(/<!--(start|t)-->/g, '');
   if (text.includes('<!--BLOCKED-->')) throw fail('blocked');
   const a = text.search(/<!DOCTYPE html|<html/i), z = text.toLowerCase().lastIndexOf('</html>');
   const em = text.match(/<!--ERROR:?([^]*?)-->/);
   if (a < 0 || z < 0) throw em ? fail('ai', { reason: em[1].trim() }) : fail('cut');
   return { html: text.slice(a, z + 7), scrubbed };
+  }
 }
 
 /* ---------- 안전하게 띄우기 ----------
@@ -495,7 +512,9 @@ function harden(raw){
 function showFrame(html){ $('frame').srcdoc = harden(html); }
 
 /* ---------- making ---------- */
-function setPct(n){ const p = Math.min(97, Math.round(n / EXPECT * 100)); $('barFill').style.width = p + '%'; $('pct').textContent = p + '%'; }
+let pctNow = 0;
+function setPct(n, soft){ const p = Math.min(97, Math.round(n / EXPECT * 100)); if (n === 0) pctNow = 0; else if (p <= pctNow) return; pctNow = p;
+  $('barFill').style.width = p + '%'; $('pct').textContent = p + '%'; }
 $('cancelBtn').onclick = () => { if (ctrl) ctrl.abort(); };
 function needCode(next){ if (getCode()) return false; parentSheet(next); return true; }
 
@@ -507,7 +526,7 @@ async function doMake(again){
   }
   const choice = again ? cur.choice : JSON.parse(JSON.stringify(pick));
   if (needCode(() => doMake(again))) return;
-  stopMic(); setPct(0); const from = screen; show('making');
+  stopMic(); setPct(0); $('makingState').textContent = t('makingHint'); const from = screen; show('making');
   const L = t('likeList'), C = STR.en.colorList, TH = STR.en.themeList, EX = STR.en.extraList;
   try {
     const out = await streamApi('make', {
@@ -567,7 +586,7 @@ async function shareLink(url){ if (navigator.share){ try { await navigator.share
 async function doEdit(){
   const ask = $('askIn').value.trim(); if (!ask) return toast(t('needAsk'));
   if (needCode(doEdit)) return;
-  setPct(0); show('making');
+  setPct(0); $('makingState').textContent = t('makingHint'); show('making');
   try {
     const out = await streamApi('edit', { html: cur.html, ask }, setPct);
     cur.history = (cur.history||[]).concat(cur.html).slice(-5); cur.html = out.html; cur.updated = Date.now(); cur.dirty = true;
