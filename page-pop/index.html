@@ -435,6 +435,7 @@ $('micBtn').onclick = () => {
 const getCode = () => sGet('pagepop_code') || sGet('storypop_code') || '';
 function errMsg(e){
   const c = e && e.code;
+  if (c === 'ai' && (e.reason || e.status)) return t('eAi') + ' (' + [e.status, e.reason].filter(Boolean).join(': ').slice(0, 180) + ')';
   if (c === 'setup') return t('eSetup').replace('{0}', (e.missing && e.missing.length ? e.missing.join(', ') : 'ANTHROPIC_API_KEY'));
   return ({ code:t('eCode'), cap:t('eCap'), aikey:t('eAiKey'), ai:t('eAi'), blocked:t('eBlocked'), cut:t('eCut'), short:t('eShort'), none:t('eNone'), nofn:t('eNoFn') })[c] || t('eNet');
 }
@@ -454,7 +455,7 @@ async function api(action, payload){
       body: JSON.stringify(Object.assign({ action, code:getCode(), lang }, payload)) });
     j = await r.json().catch(()=>null);
   } catch(e){ throw await whyNet(); }
-  if (!r.ok || !j || !j.ok) throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing });
+  if (!r.ok || !j || !j.ok) throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing, status: j && j.status, reason: j && j.reason });
   return j;
 }
 // 만들기·고치기: 글자가 흘러 들어오는 대로 받는다
@@ -468,7 +469,7 @@ async function streamApi(action, payload, onLen){
   const type = r.headers.get('content-type') || '';
   if (!r.ok || type.includes('application/json')){
     const j = await r.json().catch(()=>null);
-    throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing });
+    throw fail((j && j.error) || (r.status === 404 ? 'setup' : 'net'), { missing: j && j.missing, status: j && j.status, reason: j && j.reason });
   }
   const scrubbed = r.headers.get('x-pp-scrubbed') === '1';
   const reader = r.body.getReader(), dec = new TextDecoder(); let text = '';
@@ -477,7 +478,8 @@ async function streamApi(action, payload, onLen){
   } catch(e){ throw fail(e.name === 'AbortError' ? 'abort' : 'cut'); }
   if (text.includes('<!--BLOCKED-->')) throw fail('blocked');
   const a = text.search(/<!DOCTYPE html|<html/i), z = text.toLowerCase().lastIndexOf('</html>');
-  if (a < 0 || z < 0) throw fail(text.includes('<!--ERROR-->') ? 'ai' : 'cut');
+  const em = text.match(/<!--ERROR:?([^]*?)-->/);
+  if (a < 0 || z < 0) throw em ? fail('ai', { reason: em[1].trim() }) : fail('cut');
   return { html: text.slice(a, z + 7), scrubbed };
 }
 
